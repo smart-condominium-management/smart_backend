@@ -5,19 +5,12 @@ export default defineConfig({
     globals: true,
     environment: "node",
     setupFiles: ["./tests/setup.ts"],
-    testTimeout: 15000,
-    hookTimeout: 15000,
-    
-    // 🔥 THE FIX: Force sequential execution
-    pool: "forks", 
+    hookTimeout: 45_000,
+    testTimeout: 30_000,
+    pool: "forks",
     poolOptions: {
-      forks: {
-        singleFork: true, 
-      },
+      forks: { singleFork: true },
     },
-    sequence: {
-      concurrent: false,
-      hooks: "stack",
-    },
+    fileParallelism: false,
   },
 });

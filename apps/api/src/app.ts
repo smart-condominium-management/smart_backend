@@ -7,9 +7,9 @@ import { errorHandler, notFoundHandler } from "./middleware/error";
 import authRouter from "./modules/auth/auth.routes";
 import residentRouter from "./modules/resident/resident.routes";
 import { residentFinanceRouter, adminFinanceRouter } from "./modules/finance/finance.routes";
-import { announcementRouter } from "./modules/announcement/announcement.routes"; 
+import { announcementRouter } from "./modules/announcement/announcement.routes";
 import filesRouter from "./modules/files/files.routes";
-import { residentReportRouter, adminReportRouter } from "./modules/report/report.routes"; 
+import { residentReportRouter, adminReportRouter } from "./modules/report/report.routes";
 
 export function createApp() {
   const app = express();
@@ -26,12 +26,14 @@ export function createApp() {
   // ---- Feature routers ----
   app.use(`${env.API_BASE_PATH}/auth`, authRouter);
   app.use(`${env.API_BASE_PATH}/admin/residents`, residentRouter);
-  app.use(env.API_BASE_PATH, residentFinanceRouter);
   app.use(`${env.API_BASE_PATH}/admin`, adminFinanceRouter);
-  app.use(`${env.API_BASE_PATH}/announcements`, announcementRouter); 
+  app.use(`${env.API_BASE_PATH}/admin`, adminReportRouter);
+  
+  app.use(env.API_BASE_PATH, residentFinanceRouter);
+  app.use(env.API_BASE_PATH, residentReportRouter);
+  
+  app.use(`${env.API_BASE_PATH}/announcements`, announcementRouter);
   app.use(`${env.API_BASE_PATH}/files`, filesRouter);
-  app.use(env.API_BASE_PATH, residentReportRouter);           
-app.use(`${env.API_BASE_PATH}/admin`, adminReportRouter);   
 
   // Error handling
   app.use(notFoundHandler);

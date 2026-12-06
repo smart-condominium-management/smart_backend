@@ -3,13 +3,13 @@ import { AppError } from "../../lib/AppError";
 import { ErrorCode } from "@smart-condo/contracts";
 import type { CreatePaymentBody, RejectPaymentBody } from "@smart-condo/contracts";
 import crypto from "crypto";
+import { emitToUser, emitToCondo } from "../../lib/socket";
 
 const prisma = new PrismaClient();
 
 // ---------------------------------------------------------------- resident: balance
 
 export async function getResidentBalance(userId: string, condoId: string) {
-  // 1. Get user and unit
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: { unit: { include: { block: true } }, condo: true },
@@ -18,7 +18,6 @@ export async function getResidentBalance(userId: string, condoId: string) {
     throw new AppError(ErrorCode.NOT_FOUND, 404, "User or unit not found");
   }
 
-  // 2. Get all open/partial charges
   const openCharges = await prisma.charge.findMany({
     where: {
       userId,
@@ -28,7 +27,6 @@ export async function getResidentBalance(userId: string, condoId: string) {
     orderBy: { dueDate: "asc" },
   });
 
-  // 3. Calculate outstanding balance
   let outstanding = 0;
   const formattedCharges = openCharges.map((c) => {
     const remaining = Number(c.amount) - Number(c.paidAmount);
@@ -67,7 +65,6 @@ export async function createPayment(
   idempotencyKey: string | undefined,
   body: CreatePaymentBody
 ) {
-  // 1. Idempotency check (Prevent double-submit)
   if (idempotencyKey) {
     const existing = await prisma.payment.findUnique({
       where: { userId_idempotencyKey: { userId, idempotencyKey } },
@@ -84,30 +81,19 @@ export async function createPayment(
     }
   }
 
-  // 2. Check for duplicate reference number in this condo
   const duplicateRef = await prisma.payment.findUnique({
     where: { condoId_referenceNumber: { condoId, referenceNumber: body.referenceNumber } },
   });
   if (duplicateRef) {
-    throw new AppError(
-      ErrorCode.DUPLICATE_REFERENCE,
-      409,
-      "This reference number has already been submitted"
-    );
+    throw new AppError(ErrorCode.DUPLICATE_REFERENCE, 409, "This reference number has already been submitted");
   }
 
-  // 3. Validate amount does not exceed balance
   const balance = await getResidentBalance(userId, condoId);
   const amountNum = Number(body.amount);
   if (amountNum > Number(balance.outstandingBalance)) {
-    throw new AppError(
-      ErrorCode.AMOUNT_EXCEEDS_BALANCE,
-      400,
-      "Payment amount exceeds outstanding balance"
-    );
+    throw new AppError(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 400, "Payment amount exceeds outstanding balance");
   }
 
-  // 4. Create the Payment record (PENDING status)
   const payment = await prisma.payment.create({
     data: {
       condoId,
@@ -134,8 +120,9 @@ export async function createPayment(
 // ---------------------------------------------------------------- admin: approve payment
 
 export async function approvePayment(adminId: string, adminCondoId: string, paymentId: string) {
-  return await prisma.$transaction(async (tx) => {
-    // 1. Lock the payment row (SELECT ... FOR UPDATE) to prevent race conditions
+  // 🔥 We run the transaction, and capture the result OUTSIDE the transaction scope.
+  const result = await prisma.$transaction(async (tx) => {
+    // 1. Lock the payment row
     const paymentRows = await tx.$queryRaw<any[]>`
       SELECT * FROM "payments" 
       WHERE id = ${paymentId} AND "condoId" = ${adminCondoId}
@@ -153,12 +140,10 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
 
     if (!payment) throw new AppError(ErrorCode.NOT_FOUND, 404, "Payment not found");
     
-    // 2. Check state (must be PENDING)
     if (payment.status !== PaymentStatus.PENDING) {
       throw new AppError(ErrorCode.INVALID_STATE, 409, "Payment is not pending");
     }
 
-    // 3. Fetch open charges (FIFO: oldest first)
     const openCharges = await tx.charge.findMany({
       where: {
         userId: payment.userId,
@@ -171,7 +156,6 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
     let remainingPayment = Number(payment.amount);
     const allocations: { chargeId: string; amount: string }[] = [];
 
-    // 4. Allocate payment to charges
     for (const charge of openCharges) {
       if (remainingPayment <= 0) break;
 
@@ -179,25 +163,16 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
       const allocateAmount = Math.min(remainingPayment, chargeRemaining);
 
       if (allocateAmount > 0) {
-        // Update charge
         const newPaidAmount = Number(charge.paidAmount) + allocateAmount;
         const newStatus = newPaidAmount >= Number(charge.amount) ? ChargeStatus.PAID : ChargeStatus.PARTIAL;
 
         await tx.charge.update({
           where: { id: charge.id },
-          data: {
-            paidAmount: newPaidAmount.toFixed(2),
-            status: newStatus,
-          },
+          data: { paidAmount: newPaidAmount.toFixed(2), status: newStatus },
         });
 
-        // Create allocation record
         await tx.paymentAllocation.create({
-          data: {
-            paymentId: payment.id,
-            chargeId: charge.id,
-            amount: allocateAmount.toFixed(2),
-          },
+          data: { paymentId: payment.id, chargeId: charge.id, amount: allocateAmount.toFixed(2) },
         });
 
         allocations.push({ chargeId: charge.id, amount: allocateAmount.toFixed(2) });
@@ -205,7 +180,6 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
       }
     }
 
-    // 5. Write the Ledger Journal (Double-Entry)
     const journalId = crypto.randomUUID();
     await tx.ledgerEntry.createMany({
       data: [
@@ -230,17 +204,11 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
       ],
     });
 
-    // 6. Update Payment state
     const updatedPayment = await tx.payment.update({
       where: { id: payment.id },
-      data: {
-        status: PaymentStatus.APPROVED,
-        approvedById: adminId,
-        approvedAt: new Date(),
-      },
+      data: { status: PaymentStatus.APPROVED, approvedById: adminId, approvedAt: new Date() },
     });
 
-    // 7. Audit Log
     await tx.auditLog.create({
       data: {
         condoId: adminCondoId,
@@ -252,7 +220,6 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
       },
     });
 
-    // 8. Recalculate remaining balance for response
     const newBalance = await tx.charge.aggregate({
       where: {
         userId: payment.userId,
@@ -262,8 +229,7 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
       _sum: { amount: true, paidAmount: true },
     });
 
-    const remainingBalance = 
-      Number(newBalance._sum.amount || 0) - Number(newBalance._sum.paidAmount || 0);
+    const remainingBalance = Number(newBalance._sum.amount || 0) - Number(newBalance._sum.paidAmount || 0);
 
     return {
       id: updatedPayment.id,
@@ -275,8 +241,16 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
       approvedAt: updatedPayment.approvedAt?.toISOString() || null,
       allocations,
       remainingBalance: remainingBalance.toFixed(2),
+      _residentId: payment.userId, // passing this out for the socket emit
     };
   });
+
+  // 🔥 Socket emit is OUTSIDE the transaction.
+  const { _residentId, ...responseBody } = result;
+  emitToUser(_residentId, "payment:approved", responseBody);
+  emitToCondo(adminCondoId, "payment:updated", { id: responseBody.id, status: "APPROVED" });
+
+  return responseBody;
 }
 
 // ---------------------------------------------------------------- admin: reject payment
@@ -299,38 +273,37 @@ export async function rejectPayment(
     throw new AppError(ErrorCode.INVALID_STATE, 409, "Payment is not pending");
   }
 
-  return await prisma.payment.update({
+  const updated = await prisma.payment.update({
     where: { id: paymentId },
     data: {
       status: PaymentStatus.REJECTED,
       rejectionReason: body.reason,
-      approvedById: adminId, // The admin who rejected it
+      approvedById: adminId,
       approvedAt: new Date(),
     },
   });
+
+  emitToUser(payment.userId, "payment:rejected", {
+    id: updated.id,
+    reason: body.reason,
+  });
+
+  return updated;
 }
 
 // ---------------------------------------------------------------- resident/admin: lists
 
 export async function getMyPayments(userId: string, status?: PaymentStatus) {
   return await prisma.payment.findMany({
-    where: {
-      userId,
-      ...(status ? { status } : {}),
-    },
+    where: { userId, ...(status ? { status } : {}) },
     orderBy: { createdAt: "desc" },
   });
 }
 
 export async function getCondoPayments(condoId: string, status?: PaymentStatus) {
   return await prisma.payment.findMany({
-    where: {
-      condoId,
-      ...(status ? { status } : {}),
-    },
-    include: {
-      payer: { select: { fullName: true, unit: { select: { unitNo: true } } } },
-    },
+    where: { condoId, ...(status ? { status } : {}) },
+    include: { payer: { select: { fullName: true, unit: { select: { unitNo: true } } } } },
     orderBy: { createdAt: "desc" },
   });
 }

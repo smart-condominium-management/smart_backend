@@ -14,10 +14,10 @@ let paymentId: string;
 
 beforeAll(async () => {
   const resident = await prisma.user.findFirst({ where: { phoneNumber: "+251911000101" } });
-  residentId = resident!.id;
-  condoId = resident!.condoId!;
+  if (!resident) throw new Error("Resident not found — did seed run?");
+  residentId = resident.id;
+  condoId = resident.condoId!;
 
-  // Clean up previous test data
   await prisma.paymentAllocation.deleteMany({ where: { charge: { userId: residentId } } });
   await prisma.payment.deleteMany({ where: { userId: residentId } });
   await prisma.ledgerEntry.deleteMany({ where: { condoId } });
@@ -30,17 +30,21 @@ beforeAll(async () => {
     .post("/api/v1/auth/login")
     .set("X-Client-App", "flutter-resident")
     .send({ phoneNumber: "+251911000101", password: "Resident123!" });
+  if (!resLogin.body.accessToken) {
+    console.error("❌ Resident login failed:", resLogin.status, resLogin.body);
+    throw new Error("Cannot proceed without resident token");
+  }
   residentToken = resLogin.body.accessToken;
 
   const admLogin = await request(app)
     .post("/api/v1/auth/login")
     .set("X-Client-App", "react-web")
     .send({ phoneNumber: "+251911000010", password: "Admin123!" });
+  if (!admLogin.body.accessToken) {
+    console.error("❌ Admin login failed:", admLogin.status, admLogin.body);
+    throw new Error("Cannot proceed without admin token");
+  }
   adminToken = admLogin.body.accessToken;
-});
-
-afterAll(async () => {
-  await prisma.$disconnect();
 });
 
 describe("Feature 2: Financial Flow (Payments, FIFO, Ledger)", () => {
