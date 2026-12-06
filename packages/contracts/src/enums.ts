@@ -96,3 +96,15 @@ export const DisbursementStatus = {
   FAILED: "FAILED",
 } as const;
 export type DisbursementStatus = (typeof DisbursementStatus)[keyof typeof DisbursementStatus];
+
+
+export const AnnouncementType = {
+  GENERAL: "GENERAL",
+  SHOP_ALERT: "SHOP_ALERT",
+  EMERGENCY: "EMERGENCY",
+  EVENT: "EVENT",
+  MOURNING: "MOURNING",
+  CELEBRATION: "CELEBRATION",
+} as const;
+export type AnnouncementType = (typeof AnnouncementType)[keyof typeof AnnouncementType];
+
