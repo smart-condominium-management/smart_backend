@@ -6,6 +6,7 @@ import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/error";
 import authRouter from "./modules/auth/auth.routes";
 import residentRouter from "./modules/resident/resident.routes";
+import { residentFinanceRouter, adminFinanceRouter } from "./modules/finance/finance.routes";
 
 export function createApp() {
   const app = express();
@@ -24,6 +25,10 @@ export function createApp() {
   // ---- Feature routers ----
   app.use(`${env.API_BASE_PATH}/auth`, authRouter);
   app.use(`${env.API_BASE_PATH}/admin/residents`, residentRouter);
+  
+  // Finance routes (mounted at root because they have distinct sub-paths per §9.2)
+  app.use(env.API_BASE_PATH, residentFinanceRouter);
+  app.use(`${env.API_BASE_PATH}/admin`, adminFinanceRouter);
 
   // Error handling
   app.use(notFoundHandler);
