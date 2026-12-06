@@ -23,7 +23,7 @@ export function createApp() {
     });
   });
 
-  // ---- Feature routers mount here as we build them (STEP 2.7+) ----
+  // ---- Feature routers mount here as we build them (STEP 2.6+) ----
   // app.use(`${env.API_BASE_PATH}/auth`, authRouter);
 
   // Error handling — MUST be the last two middlewares
