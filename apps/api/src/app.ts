@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/error";
 import authRouter from "./modules/auth/auth.routes";
+import residentRouter from "./modules/resident/resident.routes";
 
 export function createApp() {
   const app = express();
@@ -22,6 +23,7 @@ export function createApp() {
 
   // ---- Feature routers ----
   app.use(`${env.API_BASE_PATH}/auth`, authRouter);
+  app.use(`${env.API_BASE_PATH}/admin/residents`, residentRouter);
 
   // Error handling
   app.use(notFoundHandler);
