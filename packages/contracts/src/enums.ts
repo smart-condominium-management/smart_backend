@@ -1,0 +1,98 @@
+export const Role = {
+  RESIDENT: "RESIDENT",
+  CONDO_ADMIN: "CONDO_ADMIN",
+  GUARD: "GUARD",
+  SUPER_ADMIN: "SUPER_ADMIN",
+} as const;
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const UserStatus = {
+  PENDING_ACTIVATION: "PENDING_ACTIVATION",
+  ACTIVE: "ACTIVE",
+  SUSPENDED: "SUSPENDED",
+} as const;
+export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus];
+
+export const Language = {
+  AM: "AM",
+  OM: "OM",
+  EN: "EN",
+} as const;
+export type Language = (typeof Language)[keyof typeof Language];
+
+export const CondoStatus = {
+  ACTIVE: "ACTIVE",
+  SUSPENDED: "SUSPENDED",
+} as const;
+export type CondoStatus = (typeof CondoStatus)[keyof typeof CondoStatus];
+
+export const ChargeType = {
+  EQUB_CONTRIBUTION: "EQUB_CONTRIBUTION",
+  IDDIR_DUE: "IDDIR_DUE",
+  GUARD_FEE: "GUARD_FEE",
+  SERVICE_CHARGE: "SERVICE_CHARGE",
+  OTHER: "OTHER",
+} as const;
+export type ChargeType = (typeof ChargeType)[keyof typeof ChargeType];
+
+export const ChargeStatus = {
+  OPEN: "OPEN",
+  PARTIAL: "PARTIAL",
+  PAID: "PAID",
+  WAIVED: "WAIVED",
+} as const;
+export type ChargeStatus = (typeof ChargeStatus)[keyof typeof ChargeStatus];
+
+export const PaymentStatus = {
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
+
+export const PaymentMethod = {
+  CBE: "CBE",
+  TELEBIRR: "TELEBIRR",
+  CASH: "CASH",
+  BANK_TRANSFER: "BANK_TRANSFER",
+  OTHER: "OTHER",
+} as const;
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
+
+export const PaymentProvider = {
+  MANUAL: "MANUAL",
+  SIMULATOR: "SIMULATOR",
+  SHAPA: "SHAPA",
+} as const;
+export type PaymentProvider = (typeof PaymentProvider)[keyof typeof PaymentProvider];
+
+export const LedgerAccount = {
+  TREASURY_CASH: "TREASURY_CASH",
+  PLATFORM_CASH: "PLATFORM_CASH",
+  RESIDENT_RECEIVABLE: "RESIDENT_RECEIVABLE",
+  EQUB_PAYABLE: "EQUB_PAYABLE",
+  IDDIR_PAYABLE: "IDDIR_PAYABLE",
+  PROMOTION_REVENUE: "PROMOTION_REVENUE",
+} as const;
+export type LedgerAccount = (typeof LedgerAccount)[keyof typeof LedgerAccount];
+
+export const AiStatus = {
+  PENDING: "PENDING",
+  OK: "OK",
+  FALLBACK: "FALLBACK",
+} as const;
+export type AiStatus = (typeof AiStatus)[keyof typeof AiStatus];
+
+export const DisbursementType = {
+  EQUB_PAYOUT: "EQUB_PAYOUT",
+  IDDIR_CLAIM: "IDDIR_CLAIM",
+} as const;
+export type DisbursementType = (typeof DisbursementType)[keyof typeof DisbursementType];
+
+export const DisbursementStatus = {
+  PENDING: "PENDING",
+  PROCESSING: "PROCESSING",
+  PAID: "PAID",
+  FAILED: "FAILED",
+} as const;
+export type DisbursementStatus = (typeof DisbursementStatus)[keyof typeof DisbursementStatus];

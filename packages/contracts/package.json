@@ -1,0 +1,19 @@
+{
+  "name": "@smart-condo/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "openapi": "tsx src/openapi/generate.ts"
+  },
+  "dependencies": {
+    "zod": "^3.23.8",
+    "@asteasolutions/zod-to-openapi": "^7.3.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
