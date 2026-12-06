@@ -1,3 +1,15 @@
+// Smart Condominium Management System - Prisma schema v3.1 (prototype-complete)
+// v3.1 changes (STEP 1 decisions):
+//  - phoneNumber/email @unique removed; partial unique indexes in migration SQL (M1)
+//  - Report.unit relation added (S5)
+//  - Extra indexes on Charge/Announcement/Payment (S6)
+// Conventions:
+//  - Enum values are UPPER_SNAKE_CASE, matching the API contract.
+//  - Money is Decimal(15,2) and always serialized as a string in the API.
+//  - Every user-written text has Amharic / Afan Oromo / English columns.
+//  - The platform never holds funds. Payments are recorded against charges,
+//    and money movement is simulated (provider SIMULATOR) until real integration.
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -5,4 +17,1083 @@ datasource db {
 
 generator client {
   provider = "prisma-client-js"
+}
+
+// ---------------------------------------------------------------- enums
+
+enum Role {
+  RESIDENT
+  CONDO_ADMIN
+  GUARD
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  PENDING_ACTIVATION
+  ACTIVE
+  SUSPENDED
+}
+
+enum Language {
+  AM
+  OM
+  EN
+}
+
+enum CondoStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AnnouncementType {
+  GENERAL
+  SHOP_ALERT
+  EMERGENCY
+  EVENT
+  MOURNING
+  CELEBRATION
+}
+
+enum AiStatus {
+  PENDING
+  OK
+  FALLBACK
+}
+
+enum RoomModel {
+  STUDIO
+  ONE_BEDROOM
+  TWO_BEDROOM
+  THREE_BEDROOM
+}
+
+enum RoomListingStatus {
+  AVAILABLE
+  RESERVED
+  RENTED
+  WITHDRAWN
+}
+
+enum EqubStatus {
+  OPEN
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum EqubMemberStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  LEFT
+  SUSPENDED
+}
+
+enum EqubRoundStatus {
+  SCHEDULED
+  COLLECTING
+  DRAWN
+  PAID_OUT
+  CANCELLED
+}
+
+enum IddirStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum IddirMemberStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  LEFT
+  SUSPENDED
+}
+
+enum IddirClaimType {
+  FUNERAL
+  ILLNESS
+  EMERGENCY
+  OTHER
+}
+
+enum IddirClaimStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum ChargeType {
+  EQUB_CONTRIBUTION
+  IDDIR_DUE
+  GUARD_FEE
+  SERVICE_CHARGE
+  OTHER
+}
+
+enum ChargeScope {
+  ALL_ACTIVE
+  BLOCK
+}
+
+enum ChargeStatus {
+  OPEN
+  PARTIAL
+  PAID
+  WAIVED
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVERSED
+}
+
+enum PaymentMethod {
+  CBE
+  TELEBIRR
+  CASH
+  BANK_TRANSFER
+  OTHER
+}
+
+enum PaymentProvider {
+  MANUAL
+  SIMULATOR
+  SHAPA
+}
+
+enum LedgerAccount {
+  TREASURY_CASH
+  PLATFORM_CASH
+  RESIDENT_RECEIVABLE
+  EQUB_PAYABLE
+  IDDIR_PAYABLE
+  PROMOTION_REVENUE
+}
+
+enum DisbursementType {
+  EQUB_PAYOUT
+  IDDIR_CLAIM
+}
+
+enum DisbursementStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+}
+
+enum ReportCategory {
+  PLUMBING
+  ELECTRICAL
+  STRUCTURAL
+  ELEVATOR
+  CLEANING
+  SECURITY
+  NOISE
+  OTHER
+}
+
+enum ReportStatus {
+  REPORTED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ReportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum LostFoundType {
+  LOST
+  FOUND
+}
+
+enum LostFoundCategory {
+  ELECTRONICS
+  DOCUMENTS
+  KEYS
+  CLOTHING
+  JEWELRY
+  OTHER
+}
+
+enum LostFoundStatus {
+  OPEN
+  MATCHED
+  CLAIMED
+  ARCHIVED
+}
+
+enum ChatType {
+  TEXT
+  PHOTO
+}
+
+enum PromotionScope {
+  PLATFORM
+  CONDO
+}
+
+enum PromotionCategory {
+  SHOP
+  FOOD
+  FASHION
+  ELECTRONICS
+  SERVICE
+  PRODUCT
+  EVENT
+  OTHER
+}
+
+enum PromotionStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum PromotionPaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+enum NotificationType {
+  PAYMENT_CREATED
+  PAYMENT_APPROVED
+  PAYMENT_REJECTED
+  ANNOUNCEMENT_PUBLISHED
+  PROBLEM_CREATED
+  PROBLEM_UPDATED
+  EQUB_JOIN_REQUESTED
+  EQUB_JOIN_DECIDED
+  EQUB_ROUND_DRAWN
+  IDDIR_JOIN_REQUESTED
+  IDDIR_CLAIM_UPDATED
+  LOST_FOUND_CREATED
+  ROOM_LISTING_CREATED
+  PROMOTION_PUBLISHED
+}
+
+// ---------------------------------------------------------------- identity and tenancy
+
+model Condo {
+  id             String      @id @default(uuid())
+  code           String      @unique @db.VarChar(50)
+  name           String
+  city           String      @default("Addis Ababa")
+  subCity        String?
+  woreda         String?
+  kebele         String?
+  address        String
+  gpsCoordinates Json?
+  status         CondoStatus @default(ACTIVE)
+
+  treasuryBankName      String?
+  treasuryAccountNumber String?
+  treasuryAccountName   String?
+
+  createdById String
+  createdBy   User   @relation("CondoCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  users           User[]           @relation("UserCondo")
+  blocks          Block[]
+  units           Unit[]
+  equbs           Equb[]
+  iddirs          Iddir[]
+  equbMembers     EqubMember[]
+  equbRounds      EqubRound[]
+  iddirMembers    IddirMember[]
+  iddirClaims     IddirClaim[]
+  reportResponses ReportResponse[]
+  chargeBatches   ChargeBatch[]
+  charges         Charge[]
+  payments        Payment[]
+  ledgerEntries   LedgerEntry[]
+  disbursements   Disbursement[]
+  announcements   Announcement[]
+  reports         Report[]
+  lostFoundItems  LostFoundItem[]
+  chatMessages    ChatMessage[]
+  roomListings    RoomListing[]
+  promotions      Promotion[]
+  notifications   Notification[]
+  auditLogs       AuditLog[]
+
+  @@index([status])
+  @@index([deletedAt])
+  @@map("condos")
+}
+
+model User {
+  id String @id @default(uuid())
+
+  fullName           String
+  phoneNumber        String // M1: @unique removed; partial unique in migration SQL
+  email              String? // M1: @unique removed; partial unique in migration SQL
+  passwordHash       String
+  mustChangePassword Boolean @default(true)
+
+  roles             Role[]     @default([RESIDENT])
+  status            UserStatus @default(PENDING_ACTIVATION)
+  preferredLanguage Language   @default(AM)
+
+  condoId String?
+  condo   Condo?  @relation("UserCondo", fields: [condoId], references: [id], onDelete: SetNull)
+  unitId  String?
+  unit    Unit?   @relation("UserUnit", fields: [unitId], references: [id], onDelete: SetNull)
+
+  faydaIdHash      String?   @unique
+  faydaIdEncrypted String?
+  frontIdUrl       String?
+  backIdUrl        String?
+  verifiedAt       DateTime?
+  verifiedById     String?
+  verifiedBy       User?     @relation("UserVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedUsers    User[]    @relation("UserVerifier")
+
+  profilePhoto String?
+  createdById  String?
+  createdBy    User?   @relation("UserCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdUsers User[]  @relation("UserCreatedBy")
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  createdCondos        Condo[]        @relation("CondoCreator")
+  createdChargeBatches ChargeBatch[]  @relation("ChargeBatchCreator")
+  refreshTokens        RefreshToken[]
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+
+  charges                Charge[]
+  payments               Payment[]      @relation("PaymentPayer")
+  approvedPayments       Payment[]      @relation("PaymentApprover")
+  disbursements          Disbursement[] @relation("DisbursementRecipient")
+  requestedDisbursements Disbursement[] @relation("DisbursementRequester")
+
+  createdEqubs       Equb[]       @relation("EqubCreator")
+  equbMemberships    EqubMember[] @relation("EqubMemberUser")
+  decidedEqubMembers EqubMember[] @relation("EqubMemberDecider")
+  wonEqubRounds      EqubRound[]  @relation("EqubRoundWinner")
+
+  createdIddirs       Iddir[]       @relation("IddirCreator")
+  ledIddirs           Iddir[]       @relation("IddirLeader")
+  iddirMemberships    IddirMember[] @relation("IddirMemberUser")
+  decidedIddirMembers IddirMember[] @relation("IddirMemberDecider")
+  iddirClaims         IddirClaim[]  @relation("IddirClaimant")
+  decidedIddirClaims  IddirClaim[]  @relation("IddirClaimDecider")
+
+  announcements     Announcement[]     @relation("AnnouncementAuthor")
+  announcementReads AnnouncementRead[] @relation("AnnouncementReader")
+
+  reportsFiled    Report[]         @relation("ReportReporter")
+  reportsAssigned Report[]         @relation("ReportAssignee")
+  reportResponses ReportResponse[] @relation("ResponseAuthor")
+
+  lostFoundItems    LostFoundItem[] @relation("LostFoundReporter")
+  claimedLostFound  LostFoundItem[] @relation("LostFoundClaimer")
+  verifiedLostFound LostFoundItem[] @relation("LostFoundVerifier")
+  sentMessages      ChatMessage[]   @relation("ChatSender")
+  receivedMessages  ChatMessage[]   @relation("ChatReceiver")
+
+  roomListings       RoomListing[] @relation("RoomPoster")
+  promotions         Promotion[]   @relation("PromotionPoster")
+  reviewedPromotions Promotion[]   @relation("PromotionReviewer")
+
+  @@index([condoId])
+  @@index([status])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  deviceInfo String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ---------------------------------------------------------------- property structure
+
+model Block {
+  id            String        @id @default(uuid())
+  condoId       String
+  condo         Condo         @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  name          String
+  floors        Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  units         Unit[]
+  chargeBatches ChargeBatch[]
+
+  @@unique([condoId, name])
+  @@index([condoId])
+  @@map("blocks")
+}
+
+model Unit {
+  id        String   @id @default(uuid())
+  condoId   String
+  condo     Condo    @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  blockId   String
+  block     Block    @relation(fields: [blockId], references: [id], onDelete: Cascade)
+  floorNo   Int
+  unitNo    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]   @relation("UserUnit")
+  reports   Report[] // S5: backref for Report.unit
+
+  @@unique([blockId, unitNo])
+  @@index([condoId])
+  @@map("units")
+}
+
+// ---------------------------------------------------------------- money
+
+model Charge {
+  id         String       @id @default(uuid())
+  condoId    String
+  condo      Condo        @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  type       ChargeType
+  period     String?
+  dueDate    DateTime?
+  amount     Decimal      @db.Decimal(15, 2)
+  paidAmount Decimal      @default(0) @db.Decimal(15, 2)
+  status     ChargeStatus @default(OPEN)
+
+  equbRoundId String?
+  equbRound   EqubRound? @relation(fields: [equbRoundId], references: [id], onDelete: Cascade)
+  iddirId     String?
+  iddir       Iddir?     @relation(fields: [iddirId], references: [id], onDelete: Cascade)
+
+  batchId String?
+  batch   ChargeBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  allocations PaymentAllocation[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  // CHECK constraints added in migrations/manual_constraints.sql:
+  //   IDDIR_DUE         => period IS NOT NULL AND iddirId IS NOT NULL
+  //   EQUB_CONTRIBUTION => equbRoundId IS NOT NULL
+  //   paidAmount >= 0 AND paidAmount <= amount
+  @@unique([equbRoundId, userId])
+  @@unique([userId, type, period])
+  @@index([condoId])
+  @@index([condoId, status]) // S6
+  @@index([userId, status])
+  @@map("charges")
+}
+
+model ChargeBatch {
+  id          String      @id @default(uuid())
+  condoId     String
+  condo       Condo       @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User        @relation("ChargeBatchCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  type        ChargeType
+  period      String?
+  amount      Decimal     @db.Decimal(15, 2)
+  dueDate     DateTime?
+  scope       ChargeScope
+  blockId     String?
+  block       Block?      @relation(fields: [blockId], references: [id], onDelete: SetNull)
+  chargeCount Int         @default(0)
+  createdAt   DateTime    @default(now())
+  charges     Charge[]
+
+  @@index([condoId, createdAt])
+  @@map("charge_batches")
+}
+
+model Payment {
+  id      String @id @default(uuid())
+  condoId String
+  condo   Condo  @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  userId  String
+  payer   User   @relation("PaymentPayer", fields: [userId], references: [id], onDelete: Restrict)
+
+  amount          Decimal         @db.Decimal(15, 2)
+  method          PaymentMethod
+  provider        PaymentProvider @default(MANUAL)
+  referenceNumber String          @db.VarChar(40)
+  status          PaymentStatus   @default(PENDING)
+  idempotencyKey  String?
+
+  approvedById    String?
+  approvedBy      User?     @relation("PaymentApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt      DateTime?
+  rejectionReason String?
+  reversedAt      DateTime?
+  reversalReason  String?
+  adminNote       String?
+  receiptUrl      String?
+
+  allocations   PaymentAllocation[]
+  ledgerEntries LedgerEntry[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([condoId, referenceNumber])
+  @@unique([userId, idempotencyKey])
+  @@index([condoId, status])
+  @@index([condoId, createdAt]) // S6
+  @@index([userId])
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  id        String   @id @default(uuid())
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  chargeId  String
+  charge    Charge   @relation(fields: [chargeId], references: [id], onDelete: Restrict)
+  amount    Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+
+  @@unique([paymentId, chargeId])
+  @@index([chargeId])
+  @@map("payment_allocations")
+}
+
+model LedgerEntry {
+  id             String        @id @default(uuid())
+  condoId        String
+  condo          Condo         @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  journalId      String
+  account        LedgerAccount
+  debit          Decimal       @default(0) @db.Decimal(15, 2)
+  credit         Decimal       @default(0) @db.Decimal(15, 2)
+  memo           String?
+  paymentId      String?
+  payment        Payment?      @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  disbursementId String?
+  disbursement   Disbursement? @relation(fields: [disbursementId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+
+  @@index([condoId, journalId])
+  @@index([account])
+  @@map("ledger_entries")
+}
+
+model Disbursement {
+  id            String             @id @default(uuid())
+  condoId       String
+  condo         Condo              @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  type          DisbursementType
+  recipientId   String
+  recipient     User               @relation("DisbursementRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+  requestedById String
+  requestedBy   User               @relation("DisbursementRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  amount        Decimal            @db.Decimal(15, 2)
+  status        DisbursementStatus @default(PENDING)
+  provider      PaymentProvider    @default(SIMULATOR)
+  reference     String             @unique
+  providerRef   String?
+  paidAt        DateTime?
+
+  equbRoundId  String?     @unique
+  equbRound    EqubRound?  @relation(fields: [equbRoundId], references: [id], onDelete: SetNull)
+  iddirClaimId String?     @unique
+  iddirClaim   IddirClaim? @relation(fields: [iddirClaimId], references: [id], onDelete: SetNull)
+
+  ledgerEntries LedgerEntry[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([condoId, status])
+  @@map("disbursements")
+}
+
+// ---------------------------------------------------------------- Equb
+
+model Equb {
+  id          String @id @default(uuid())
+  condoId     String
+  condo       Condo  @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User   @relation("EqubCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  nameAm       String?
+  nameOm       String?
+  nameEn       String
+  description  String?  @db.Text
+  originalLang Language @default(AM)
+
+  contributionAmount Decimal    @db.Decimal(15, 2)
+  cycleDays          Int
+  maxMembers         Int
+  minMembers         Int        @default(2)
+  startDate          DateTime?
+  status             EqubStatus @default(OPEN)
+  currentRound       Int        @default(0)
+  nextRunAt          DateTime?
+
+  members EqubMember[]
+  rounds  EqubRound[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([condoId, status])
+  @@index([nextRunAt])
+  @@map("equbs")
+}
+
+model EqubMember {
+  id          String           @id @default(uuid())
+  condoId     String
+  condo       Condo            @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  equbId      String
+  equb        Equb             @relation(fields: [equbId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User             @relation("EqubMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  status      EqubMemberStatus @default(REQUESTED)
+  requestedAt DateTime         @default(now())
+  decidedAt   DateTime?
+  decidedById String?
+  decidedBy   User?            @relation("EqubMemberDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  joinedAt    DateTime?
+  leftAt      DateTime?
+
+  wonRound Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([equbId, userId])
+  @@index([equbId, status])
+  @@index([userId])
+  @@map("equb_members")
+}
+
+model EqubRound {
+  id      String          @id @default(uuid())
+  equbId  String
+  equb    Equb            @relation(fields: [equbId], references: [id], onDelete: Cascade)
+  roundNo Int
+  dueDate DateTime
+  status  EqubRoundStatus @default(SCHEDULED)
+
+  condoId        String
+  condo          Condo     @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  drawSeedHash   String?
+  drawSeed       String?
+  candidateIds   String[]  @default([])
+  candidateCount Int?
+  drawnAt        DateTime?
+  winnerId       String?
+  winner         User?     @relation("EqubRoundWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  payoutAmount   Decimal?  @db.Decimal(15, 2)
+  paidOutAt      DateTime?
+
+  charges      Charge[]
+  disbursement Disbursement?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([equbId, roundNo])
+  @@index([equbId, status])
+  @@map("equb_rounds")
+}
+
+// ---------------------------------------------------------------- Iddir
+
+model Iddir {
+  id          String @id @default(uuid())
+  condoId     String
+  condo       Condo  @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User   @relation("IddirCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  leaderId    String
+  leader      User   @relation("IddirLeader", fields: [leaderId], references: [id], onDelete: Restrict)
+
+  name                String
+  description         String?     @db.Text
+  monthlyContribution Decimal     @db.Decimal(15, 2)
+  status              IddirStatus @default(ACTIVE)
+  startedAt           DateTime    @default(now())
+
+  members   IddirMember[]
+  claims    IddirClaim[]
+  charges   Charge[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  @@index([condoId, status])
+  @@map("iddirs")
+}
+
+model IddirMember {
+  id          String            @id @default(uuid())
+  condoId     String
+  condo       Condo             @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  iddirId     String
+  iddir       Iddir             @relation(fields: [iddirId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User              @relation("IddirMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  status      IddirMemberStatus @default(REQUESTED)
+  requestedAt DateTime          @default(now())
+  decidedAt   DateTime?
+  decidedById String?
+  decidedBy   User?             @relation("IddirMemberDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  joinedAt    DateTime?
+  leftAt      DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([iddirId, userId])
+  @@index([iddirId, status])
+  @@index([userId])
+  @@map("iddir_members")
+}
+
+model IddirClaim {
+  id              String           @id @default(uuid())
+  condoId         String
+  condo           Condo            @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  iddirId         String
+  iddir           Iddir            @relation(fields: [iddirId], references: [id], onDelete: Cascade)
+  claimantId      String
+  claimant        User             @relation("IddirClaimant", fields: [claimantId], references: [id], onDelete: Restrict)
+  type            IddirClaimType
+  reason          String
+  description     String?          @db.Text
+  documentUrl     String?
+  amountRequested Decimal          @db.Decimal(15, 2)
+  amountApproved  Decimal?         @db.Decimal(15, 2)
+  status          IddirClaimStatus @default(SUBMITTED)
+  decidedById     String?
+  decidedBy       User?            @relation("IddirClaimDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt       DateTime?
+  adminNote       String?
+  disbursement    Disbursement?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([iddirId, status])
+  @@index([claimantId])
+  @@map("iddir_claims")
+}
+
+// ---------------------------------------------------------------- announcements
+
+model Announcement {
+  id       String @id @default(uuid())
+  condoId  String
+  condo    Condo  @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  type         AnnouncementType @default(GENERAL)
+  isPinned     Boolean          @default(false)
+  originalLang Language
+  titleAm      String?
+  titleOm      String?
+  titleEn      String?
+  bodyAm       String?          @db.Text
+  bodyOm       String?          @db.Text
+  bodyEn       String?          @db.Text
+  summaryAm    String[]         @default([])
+  summaryOm    String[]         @default([])
+  summaryEn    String[]         @default([])
+  aiStatus     AiStatus         @default(PENDING)
+  imageUrl     String?
+
+  expiresAt   DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  reads AnnouncementRead[]
+
+  @@index([condoId, publishedAt])
+  @@index([condoId, isPinned, publishedAt]) // S6
+  @@index([type])
+  @@map("announcements")
+}
+
+model AnnouncementRead {
+  id             String       @id @default(uuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation("AnnouncementReader", fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@unique([announcementId, userId])
+  @@index([userId])
+  @@map("announcement_reads")
+}
+
+// ---------------------------------------------------------------- maintenance
+
+model Report {
+  id         String  @id @default(uuid())
+  condoId    String
+  condo      Condo   @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User    @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  unitId     String?
+  unit       Unit?   @relation(fields: [unitId], references: [id], onDelete: SetNull) // S5
+
+  title        String
+  description  String   @db.Text
+  photoUrl     String?
+  originalLang Language @default(AM)
+
+  category        ReportCategory @default(OTHER)
+  priority        ReportPriority @default(MEDIUM)
+  status          ReportStatus   @default(REPORTED)
+  assignedToId    String?
+  assignedTo      User?          @relation("ReportAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  resolutionNotes String?        @db.Text
+  resolvedAt      DateTime?
+
+  aiStatus     AiStatus        @default(PENDING)
+  aiCategory   ReportCategory?
+  aiPriority   ReportPriority?
+  aiConfidence Float?
+  aiReason     String?
+
+  responses ReportResponse[]
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  deletedAt DateTime?
+
+  @@index([condoId, status])
+  @@index([reporterId])
+  @@index([assignedToId])
+  @@map("reports")
+}
+
+model ReportResponse {
+  id              String   @id @default(uuid())
+  condoId         String
+  condo           Condo    @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  reportId        String
+  report          Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  authorId        String
+  author          User     @relation("ResponseAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  message         String   @db.Text
+  isAdminResponse Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([reportId])
+  @@map("report_responses")
+}
+
+// ---------------------------------------------------------------- lost and found
+
+model LostFoundItem {
+  id            String            @id @default(uuid())
+  condoId       String
+  condo         Condo             @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  type          LostFoundType
+  reporterId    String
+  reporter      User              @relation("LostFoundReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  category      LostFoundCategory @default(OTHER)
+  originalLang  Language
+  titleAm       String?
+  titleOm       String?
+  titleEn       String?
+  descriptionAm String?           @db.Text
+  descriptionOm String?           @db.Text
+  descriptionEn String?           @db.Text
+  photoUrl      String?
+  location      String?
+  dateLostFound DateTime
+  status        LostFoundStatus   @default(OPEN)
+
+  claimedById   String?
+  claimedBy     User?   @relation("LostFoundClaimer", fields: [claimedById], references: [id], onDelete: SetNull)
+  claimVerified Boolean @default(false)
+  verifiedById  String?
+  verifiedBy    User?   @relation("LostFoundVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  @@index([condoId, status])
+  @@index([reporterId])
+  @@map("lost_and_found")
+}
+
+model ChatMessage {
+  id          String         @id @default(uuid())
+  condoId     String
+  condo       Condo          @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  lostFoundId String?
+  lostFound   LostFoundItem? @relation(fields: [lostFoundId], references: [id], onDelete: SetNull)
+  senderId    String
+  sender      User           @relation("ChatSender", fields: [senderId], references: [id], onDelete: Restrict)
+  receiverId  String
+  receiver    User           @relation("ChatReceiver", fields: [receiverId], references: [id], onDelete: Restrict)
+  type        ChatType       @default(TEXT)
+  content     String         @db.Text
+  readAt      DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+
+  @@index([condoId])
+  @@index([lostFoundId, createdAt])
+  @@index([receiverId, readAt])
+  @@map("chat_messages")
+}
+
+// ---------------------------------------------------------------- rooms
+
+model RoomListing {
+  id       String @id @default(uuid())
+  condoId  String
+  condo    Condo  @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  posterId String
+  poster   User   @relation("RoomPoster", fields: [posterId], references: [id], onDelete: Restrict)
+
+  model         RoomModel
+  price         Decimal           @db.Decimal(15, 2)
+  originalLang  Language
+  titleAm       String?
+  titleOm       String?
+  titleEn       String?
+  descriptionAm String?           @db.Text
+  descriptionOm String?           @db.Text
+  descriptionEn String?           @db.Text
+  blockName     String?
+  floorNo       Int?
+  photos        String[]          @default([])
+  contactPhone  String
+  status        RoomListingStatus @default(AVAILABLE)
+
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([condoId, status])
+  @@map("room_listings")
+}
+
+// ---------------------------------------------------------------- promotions
+
+model Promotion {
+  id         String         @id @default(uuid())
+  scope      PromotionScope @default(PLATFORM)
+  condoId    String?
+  condo      Condo?         @relation(fields: [condoId], references: [id], onDelete: SetNull)
+  postedById String
+  postedBy   User           @relation("PromotionPoster", fields: [postedById], references: [id], onDelete: Restrict)
+
+  businessName  String
+  contactPerson String?
+  contactPhone  String
+  email         String?
+  websiteUrl    String?
+  category      PromotionCategory @default(OTHER)
+  originalLang  Language
+
+  titleAm          String?
+  titleOm          String?
+  titleEn          String?
+  descriptionAm    String?  @db.Text
+  descriptionOm    String?  @db.Text
+  descriptionEn    String?  @db.Text
+  imageUrl         String?
+  additionalImages String[] @default([])
+
+  price            Decimal                @db.Decimal(15, 2)
+  currency         String                 @default("ETB") @db.VarChar(3)
+  paymentStatus    PromotionPaymentStatus @default(UNPAID)
+  paymentReference String?
+
+  status          PromotionStatus @default(PENDING_REVIEW)
+  reviewedById    String?
+  reviewedBy      User?           @relation("PromotionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  rejectionReason String?
+
+  publishedAt DateTime?
+  expiresAt   DateTime
+  views       Int       @default(0)
+  clicks      Int       @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([status, expiresAt])
+  @@index([scope, condoId])
+  @@map("promotions")
+}
+
+// ---------------------------------------------------------------- notifications and audit
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  condoId   String?
+  condo     Condo?           @relation(fields: [condoId], references: [id], onDelete: SetNull)
+  type      NotificationType
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  condoId    String?
+  condo      Condo?   @relation(fields: [condoId], references: [id], onDelete: SetNull)
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([condoId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
 }
