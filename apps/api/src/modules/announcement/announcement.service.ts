@@ -79,8 +79,7 @@ export async function createAnnouncement(
 
 /**
  * Formats the announcement based on the requested language (with fallback).
- */
-function formatAnnouncementResponse(ann: any, requestedLang: string) {
+ */function formatAnnouncementResponse(ann: any, requestedLang: string) {
   const availableLanguages: string[] = [];
   if (ann.titleAm) availableLanguages.push("AM");
   if (ann.titleOm) availableLanguages.push("OM");
@@ -98,11 +97,14 @@ function formatAnnouncementResponse(ann: any, requestedLang: string) {
     title = ann.titleEn; body = ann.bodyEn; summary = ann.summaryEn;
   } else {
     // Fallback to original language
+    // NOTE: Prisma enum values are 'AM' | 'OM' | 'EN' but the DB columns
+    // are camelCase ('titleAm', 'titleOm', 'titleEn'). Convert properly.
     fallbackUsed = true;
     actualLang = ann.originalLang;
-    title = ann[`title${ann.originalLang}`];
-    body = ann[`body${ann.originalLang}`];
-    summary = ann[`summary${ann.originalLang}`] || [];
+    const suffix = ann.originalLang.charAt(0).toUpperCase() + ann.originalLang.slice(1).toLowerCase(); // "AM" -> "Am"
+    title = ann[`title${suffix}`];
+    body = ann[`body${suffix}`];
+    summary = ann[`summary${suffix}`] || [];
   }
 
   return {
