@@ -18,6 +18,11 @@ const EnvSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   UPLOAD_DIR: z.string().default("./private/uploads"),
   PUBLIC_UPLOAD_BASE: z.string().default("/api/v1/files"),
+  
+  // --- ADD THESE TWO LINES ---
+  FAYDA_HASH_SECRET: z.string().min(16),
+  FAYDA_ENC_KEY: z.string().min(16),
+  // ---------------------------
 });
 
 const parsed = EnvSchema.safeParse(process.env);
