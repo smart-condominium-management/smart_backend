@@ -107,4 +107,31 @@ export const AnnouncementType = {
   CELEBRATION: "CELEBRATION",
 } as const;
 export type AnnouncementType = (typeof AnnouncementType)[keyof typeof AnnouncementType];
+export const ReportCategory = {
+  PLUMBING: "PLUMBING",
+  ELECTRICAL: "ELECTRICAL",
+  STRUCTURAL: "STRUCTURAL",
+  ELEVATOR: "ELEVATOR",
+  CLEANING: "CLEANING",
+  SECURITY: "SECURITY",
+  NOISE: "NOISE",
+  OTHER: "OTHER",
+} as const;
+export type ReportCategory = (typeof ReportCategory)[keyof typeof ReportCategory];
 
+export const ReportStatus = {
+  REPORTED: "REPORTED",
+  ASSIGNED: "ASSIGNED",
+  IN_PROGRESS: "IN_PROGRESS",
+  RESOLVED: "RESOLVED",
+  CLOSED: "CLOSED",
+} as const;
+export type ReportStatus = (typeof ReportStatus)[keyof typeof ReportStatus];
+
+export const ReportPriority = {
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  URGENT: "URGENT",
+} as const;
+export type ReportPriority = (typeof ReportPriority)[keyof typeof ReportPriority];

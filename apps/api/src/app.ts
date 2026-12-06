@@ -7,7 +7,8 @@ import { errorHandler, notFoundHandler } from "./middleware/error";
 import authRouter from "./modules/auth/auth.routes";
 import residentRouter from "./modules/resident/resident.routes";
 import { residentFinanceRouter, adminFinanceRouter } from "./modules/finance/finance.routes";
-import { announcementRouter } from "./modules/announcement/announcement.routes"; // <-- ADD THIS
+import { announcementRouter } from "./modules/announcement/announcement.routes"; 
+import filesRouter from "./modules/files/files.routes";
 
 export function createApp() {
   const app = express();
@@ -26,7 +27,8 @@ export function createApp() {
   app.use(`${env.API_BASE_PATH}/admin/residents`, residentRouter);
   app.use(env.API_BASE_PATH, residentFinanceRouter);
   app.use(`${env.API_BASE_PATH}/admin`, adminFinanceRouter);
-  app.use(`${env.API_BASE_PATH}/announcements`, announcementRouter); // <-- ADD THIS
+  app.use(`${env.API_BASE_PATH}/announcements`, announcementRouter); 
+  app.use(`${env.API_BASE_PATH}/files`, filesRouter);
 
   // Error handling
   app.use(notFoundHandler);
