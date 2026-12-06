@@ -31,6 +31,7 @@ export const CreatePaymentBodySchema = z.object({
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a valid monetary string (e.g. '1500.00')"),
   method: z.nativeEnum(PaymentMethod),
 });
+export type CreatePaymentBody = z.infer<typeof CreatePaymentBodySchema>; // <-- ADD THIS
 
 export const PaymentResponseSchema = z.object({
   id: z.string().uuid(),
@@ -57,3 +58,4 @@ export const ApprovePaymentResponseSchema = PaymentResponseSchema.extend({
 export const RejectPaymentBodySchema = z.object({
   reason: z.string().min(1).max(200),
 });
+export type RejectPaymentBody = z.infer<typeof RejectPaymentBodySchema>; // <-- ADD THIS
