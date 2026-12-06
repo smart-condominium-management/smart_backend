@@ -1,0 +1,140 @@
+import { PrismaClient, ReportStatus, Language, AiStatus } from "@prisma/client";
+import { AppError } from "../../lib/AppError";
+import { ErrorCode } from "@smart-condo/contracts";
+import type { CreateReportBody, UpdateReportStatusBody } from "@smart-condo/contracts";
+import { triageMaintenance } from "../../lib/ai";
+import { fileUrl } from "../../lib/storage";
+import { emitToCondo, emitToUser } from "../../lib/socket";
+
+const prisma = new PrismaClient();
+
+// ---------------------------------------------------------------- resident: create report
+
+export async function createReport(
+  reporterId: string,
+  condoId: string,
+  body: CreateReportBody,
+  filePath: string | null
+) {
+  // 1. Create the report with PENDING aiStatus
+  const report = await prisma.report.create({
+    data: {
+      condoId,
+      reporterId,
+      title: body.title,
+      description: body.description,
+      originalLang: body.originalLang as Language,
+      photoUrl: filePath ? fileUrl(filePath) : null,
+      status: ReportStatus.REPORTED,
+      aiStatus: AiStatus.PENDING,
+    },
+    include: { reporter: { select: { fullName: true } } },
+  });
+
+  // 2. Run AI triage (fast in mock mode)
+  const triage = await triageMaintenance(body.title, body.description, filePath ?? undefined);
+
+  // 3. Update with AI results
+  const updated = await prisma.report.update({
+    where: { id: report.id },
+    data: {
+      category: triage.category,
+      priority: triage.priority,
+      aiCategory: triage.category,
+      aiPriority: triage.priority,
+      aiConfidence: triage.confidence,
+      aiReason: triage.reason,
+      aiStatus: triage.aiStatus === "OK" ? AiStatus.OK : AiStatus.FALLBACK,
+    },
+  });
+
+  // 4. Real-time event to admins in this condo
+  emitToCondo(condoId, "report:created", {
+    id: updated.id,
+    title: updated.title,
+    category: updated.category,
+    priority: updated.priority,
+    reporterName: report.reporter.fullName,
+    createdAt: updated.createdAt,
+  });
+
+  return updated;
+}
+
+// ---------------------------------------------------------------- resident: list own reports
+
+export async function listMyReports(userId: string) {
+  return prisma.report.findMany({
+    where: { reporterId: userId, deletedAt: null },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+// ---------------------------------------------------------------- admin: list condo reports
+
+export async function listCondoReports(condoId: string, status?: ReportStatus, category?: string) {
+  return prisma.report.findMany({
+    where: {
+      condoId,
+      deletedAt: null,
+      ...(status ? { status } : {}),
+      ...(category ? { category: category as any } : {}),
+    },
+    include: {
+      reporter: { select: { fullName: true, phoneNumber: true } },
+    },
+    orderBy: [
+      { priority: "desc" }, // URGENT first
+      { createdAt: "desc" },
+    ],
+  });
+}
+
+// ---------------------------------------------------------------- admin: update status
+
+export async function updateReportStatus(
+  adminId: string,
+  adminCondoId: string,
+  reportId: string,
+  body: UpdateReportStatusBody
+) {
+  const report = await prisma.report.findUnique({ where: { id: reportId } });
+  if (!report || report.deletedAt) {
+    throw new AppError(ErrorCode.NOT_FOUND, 404, "Report not found");
+  }
+  // Tenant isolation: 404 for other condo
+  if (report.condoId !== adminCondoId) {
+    throw new AppError(ErrorCode.NOT_FOUND, 404, "Report not found");
+  }
+
+  const updated = await prisma.report.update({
+    where: { id: reportId },
+    data: {
+      status: body.status,
+      resolutionNotes: body.resolutionNotes ?? report.resolutionNotes,
+      assignedToId: adminId,
+      resolvedAt: body.status === "RESOLVED" ? new Date() : report.resolvedAt,
+    },
+  });
+
+  // Audit
+  await prisma.auditLog.create({
+    data: {
+      condoId: adminCondoId,
+      actorId: adminId,
+      action: "REPORT_STATUS_UPDATED",
+      entityType: "Report",
+      entityId: reportId,
+      metadata: { from: report.status, to: body.status },
+    },
+  });
+
+  // Notify the reporter
+  emitToUser(report.reporterId, "report:updated", {
+    id: updated.id,
+    status: updated.status,
+    title: updated.title,
+  });
+
+  return updated;
+}
