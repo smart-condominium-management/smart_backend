@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/error";
+import authRouter from "./modules/auth/auth.routes";
 
 export function createApp() {
   const app = express();
@@ -16,17 +17,13 @@ export function createApp() {
 
   // Health check
   app.get(`${env.API_BASE_PATH}/health`, (_req, res) => {
-    res.json({
-      status: "ok",
-      service: "smart-condo-api",
-      time: new Date().toISOString(),
-    });
+    res.json({ status: "ok", service: "smart-condo-api", time: new Date().toISOString() });
   });
 
-  // ---- Feature routers mount here as we build them (STEP 2.6+) ----
-  // app.use(`${env.API_BASE_PATH}/auth`, authRouter);
+  // ---- Feature routers ----
+  app.use(`${env.API_BASE_PATH}/auth`, authRouter);
 
-  // Error handling — MUST be the last two middlewares
+  // Error handling
   app.use(notFoundHandler);
   app.use(errorHandler);
 
