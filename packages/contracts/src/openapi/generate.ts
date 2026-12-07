@@ -1,7 +1,11 @@
 import { OpenApiGeneratorV3 } from "@asteasolutions/zod-to-openapi";
 import { registry } from "./registry";
-import { writeFileSync } from "fs";
-import { resolve } from "path";
+import { registerAllPaths } from "./routes";
+import { writeFileSync, mkdirSync } from "fs";
+import { dirname, resolve } from "path";
+
+// Register all routes
+registerAllPaths(registry);
 
 const generator = new OpenApiGeneratorV3(registry.definitions);
 const doc = generator.generateDocument({
@@ -11,9 +15,12 @@ const doc = generator.generateDocument({
     version: "0.1.0",
     description: "Prototype API & Integration Contract — generated from Zod schemas",
   },
-  servers: [{ url: "http://localhost:4000/api/v1" }],
+  servers: [
+    { url: "http://localhost:4000", description: "Local dev" },
+  ],
 });
 
 const outPath = resolve(__dirname, "../../../../openapi/openapi.json");
+mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, JSON.stringify(doc, null, 2));
 console.log(`OpenAPI written to ${outPath}`);

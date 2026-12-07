@@ -9,8 +9,8 @@
     "openapi": "tsx src/openapi/generate.ts"
   },
   "dependencies": {
-    "zod": "^3.23.8",
-    "@asteasolutions/zod-to-openapi": "^7.3.0"
+    "@asteasolutions/zod-to-openapi": "^7.3.4",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "tsx": "^4.19.2",

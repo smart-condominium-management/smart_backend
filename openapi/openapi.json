@@ -7,12 +7,2953 @@
   },
   "servers": [
     {
-      "url": "http://localhost:4000/api/v1"
+      "url": "http://localhost:4000",
+      "description": "Local dev"
     }
   ],
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
     "schemas": {},
     "parameters": {}
   },
-  "paths": {}
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "summary": "Register a new resident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "condoCode": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 50
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "phoneNumber": {
+                    "type": "string",
+                    "pattern": "^\\+251[97]\\d{8}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72
+                  },
+                  "faydaId": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 12,
+                    "pattern": "^\\d{12}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "email"
+                  },
+                  "unitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "frontIdUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "backIdUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "condoCode",
+                  "fullName",
+                  "phoneNumber",
+                  "password",
+                  "faydaId",
+                  "unitId",
+                  "frontIdUrl",
+                  "backIdUrl"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registration created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING_ACTIVATION",
+                        "ACTIVE",
+                        "SUSPENDED"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "issue"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Login with phone and password",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "flutter-resident",
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phoneNumber": {
+                    "type": "string",
+                    "pattern": "^\\+251[97]\\d{8}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "phoneNumber",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "mustChangePassword": {
+                      "type": "boolean"
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "RESIDENT",
+                              "CONDO_ADMIN",
+                              "GUARD",
+                              "SUPER_ADMIN"
+                            ]
+                          }
+                        },
+                        "preferredLanguage": {
+                          "type": "string",
+                          "enum": [
+                            "AM",
+                            "OM",
+                            "EN"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING_ACTIVATION",
+                            "ACTIVE",
+                            "SUSPENDED"
+                          ]
+                        },
+                        "mustChangePassword": {
+                          "type": "boolean"
+                        },
+                        "condo": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "code"
+                          ]
+                        },
+                        "unit": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "roles",
+                        "preferredLanguage",
+                        "status",
+                        "mustChangePassword",
+                        "condo",
+                        "unit"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "refreshToken",
+                    "expiresIn",
+                    "mustChangePassword",
+                    "user"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed or account not verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "issue"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "summary": "Refresh access token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New tokens issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true
+                    },
+                    "mustChangePassword": {
+                      "type": "boolean"
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "RESIDENT",
+                              "CONDO_ADMIN",
+                              "GUARD",
+                              "SUPER_ADMIN"
+                            ]
+                          }
+                        },
+                        "preferredLanguage": {
+                          "type": "string",
+                          "enum": [
+                            "AM",
+                            "OM",
+                            "EN"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "PENDING_ACTIVATION",
+                            "ACTIVE",
+                            "SUSPENDED"
+                          ]
+                        },
+                        "mustChangePassword": {
+                          "type": "boolean"
+                        },
+                        "condo": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "code"
+                          ]
+                        },
+                        "unit": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "roles",
+                        "preferredLanguage",
+                        "status",
+                        "mustChangePassword",
+                        "condo",
+                        "unit"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "refreshToken",
+                    "expiresIn",
+                    "mustChangePassword",
+                    "user"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "summary": "Get current user",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "RESIDENT",
+                          "CONDO_ADMIN",
+                          "GUARD",
+                          "SUPER_ADMIN"
+                        ]
+                      }
+                    },
+                    "preferredLanguage": {
+                      "type": "string",
+                      "enum": [
+                        "AM",
+                        "OM",
+                        "EN"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING_ACTIVATION",
+                        "ACTIVE",
+                        "SUSPENDED"
+                      ]
+                    },
+                    "mustChangePassword": {
+                      "type": "boolean"
+                    },
+                    "condo": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "code"
+                      ]
+                    },
+                    "unit": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName",
+                    "roles",
+                    "preferredLanguage",
+                    "status",
+                    "mustChangePassword",
+                    "condo",
+                    "unit"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/residents/me/balance": {
+      "get": {
+        "summary": "Get resident balance",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "flutter-resident"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resident balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "outstandingBalance": {
+                      "type": "string"
+                    },
+                    "treasuryAccount": {
+                      "type": "object",
+                      "properties": {
+                        "bankName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "accountNumber": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "accountName": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "bankName",
+                        "accountNumber",
+                        "accountName"
+                      ]
+                    },
+                    "openCharges": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "EQUB_CONTRIBUTION",
+                              "IDDIR_DUE",
+                              "GUARD_FEE",
+                              "SERVICE_CHARGE",
+                              "OTHER"
+                            ]
+                          },
+                          "period": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "amount": {
+                            "type": "string"
+                          },
+                          "paidAmount": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "OPEN",
+                              "PARTIAL",
+                              "PAID",
+                              "WAIVED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "period",
+                          "amount",
+                          "paidAmount",
+                          "status"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "unit",
+                    "currency",
+                    "outstandingBalance",
+                    "treasuryAccount",
+                    "openCharges"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "summary": "Create a payment (resident)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "flutter-resident"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "referenceNumber": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 40
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "CBE",
+                      "TELEBIRR",
+                      "CASH",
+                      "BANK_TRANSFER",
+                      "OTHER"
+                    ]
+                  }
+                },
+                "required": [
+                  "referenceNumber",
+                  "amount",
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Payment created (PENDING)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
+                    "referenceNumber": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "CBE",
+                        "TELEBIRR",
+                        "CASH",
+                        "BANK_TRANSFER",
+                        "OTHER"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "referenceNumber",
+                    "amount",
+                    "method",
+                    "createdAt"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate reference number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "issue"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/{id}/approve": {
+      "post": {
+        "summary": "Admin approves a payment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment approved with allocations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "REJECTED"
+                      ]
+                    },
+                    "referenceNumber": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "CBE",
+                        "TELEBIRR",
+                        "CASH",
+                        "BANK_TRANSFER",
+                        "OTHER"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "approvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "allocations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "chargeId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "amount": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "chargeId",
+                          "amount"
+                        ]
+                      }
+                    },
+                    "remainingBalance": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "referenceNumber",
+                    "amount",
+                    "method",
+                    "createdAt",
+                    "approvedAt",
+                    "allocations",
+                    "remainingBalance"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Payment is not pending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "issue": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "issue"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/{id}/reject": {
+      "post": {
+        "summary": "Admin rejects a payment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment rejected"
+          }
+        }
+      }
+    },
+    "/api/v1/announcements": {
+      "post": {
+        "summary": "Admin publishes an announcement (AI translation)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "SHOP_ALERT",
+                      "EMERGENCY",
+                      "EVENT",
+                      "MOURNING",
+                      "CELEBRATION"
+                    ]
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5000
+                  },
+                  "isPinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "type",
+                  "originalLang",
+                  "title",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Announcement published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "GENERAL",
+                        "SHOP_ALERT",
+                        "EMERGENCY",
+                        "EVENT",
+                        "MOURNING",
+                        "CELEBRATION"
+                      ]
+                    },
+                    "isPinned": {
+                      "type": "boolean"
+                    },
+                    "originalLang": {
+                      "type": "string",
+                      "enum": [
+                        "AM",
+                        "OM",
+                        "EN"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "AM",
+                        "OM",
+                        "EN"
+                      ]
+                    },
+                    "fallbackUsed": {
+                      "type": "boolean"
+                    },
+                    "availableLanguages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "AM",
+                          "OM",
+                          "EN"
+                        ]
+                      }
+                    },
+                    "summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "aiStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "OK",
+                        "FALLBACK"
+                      ]
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "isPinned",
+                    "originalLang",
+                    "title",
+                    "body",
+                    "language",
+                    "fallbackUsed",
+                    "availableLanguages",
+                    "summary",
+                    "aiStatus",
+                    "publishedAt",
+                    "createdAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List announcements (trilingual)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AM",
+                "OM",
+                "EN"
+              ]
+            },
+            "required": false,
+            "name": "Accept-Language",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of announcements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "GENERAL",
+                          "SHOP_ALERT",
+                          "EMERGENCY",
+                          "EVENT",
+                          "MOURNING",
+                          "CELEBRATION"
+                        ]
+                      },
+                      "isPinned": {
+                        "type": "boolean"
+                      },
+                      "originalLang": {
+                        "type": "string",
+                        "enum": [
+                          "AM",
+                          "OM",
+                          "EN"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "language": {
+                        "type": "string",
+                        "enum": [
+                          "AM",
+                          "OM",
+                          "EN"
+                        ]
+                      },
+                      "fallbackUsed": {
+                        "type": "boolean"
+                      },
+                      "availableLanguages": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "AM",
+                            "OM",
+                            "EN"
+                          ]
+                        }
+                      },
+                      "summary": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "aiStatus": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "OK",
+                          "FALLBACK"
+                        ]
+                      },
+                      "publishedAt": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "isPinned",
+                      "originalLang",
+                      "title",
+                      "body",
+                      "language",
+                      "fallbackUsed",
+                      "availableLanguages",
+                      "summary",
+                      "aiStatus",
+                      "publishedAt",
+                      "createdAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "summary": "Resident submits a maintenance report with optional photo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "flutter-resident"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 2000
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "originalLang"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Report created with AI triage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "originalLang": {
+                      "type": "string",
+                      "enum": [
+                        "AM",
+                        "OM",
+                        "EN"
+                      ]
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "PLUMBING",
+                        "ELECTRICAL",
+                        "STRUCTURAL",
+                        "ELEVATOR",
+                        "CLEANING",
+                        "SECURITY",
+                        "NOISE",
+                        "OTHER"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "enum": [
+                        "LOW",
+                        "MEDIUM",
+                        "HIGH",
+                        "URGENT"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REPORTED",
+                        "ASSIGNED",
+                        "IN_PROGRESS",
+                        "RESOLVED",
+                        "CLOSED"
+                      ]
+                    },
+                    "aiStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "OK",
+                        "FALLBACK"
+                      ]
+                    },
+                    "aiCategory": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        "PLUMBING",
+                        "ELECTRICAL",
+                        "STRUCTURAL",
+                        "ELEVATOR",
+                        "CLEANING",
+                        "SECURITY",
+                        "NOISE",
+                        "OTHER"
+                      ]
+                    },
+                    "aiPriority": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        "LOW",
+                        "MEDIUM",
+                        "HIGH",
+                        "URGENT"
+                      ]
+                    },
+                    "aiConfidence": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "aiReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "photoUrl",
+                    "originalLang",
+                    "category",
+                    "priority",
+                    "status",
+                    "aiStatus",
+                    "aiCategory",
+                    "aiPriority",
+                    "aiConfidence",
+                    "aiReason",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports": {
+      "get": {
+        "summary": "Admin lists condo reports",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "photoUrl": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "originalLang": {
+                        "type": "string",
+                        "enum": [
+                          "AM",
+                          "OM",
+                          "EN"
+                        ]
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "PLUMBING",
+                          "ELECTRICAL",
+                          "STRUCTURAL",
+                          "ELEVATOR",
+                          "CLEANING",
+                          "SECURITY",
+                          "NOISE",
+                          "OTHER"
+                        ]
+                      },
+                      "priority": {
+                        "type": "string",
+                        "enum": [
+                          "LOW",
+                          "MEDIUM",
+                          "HIGH",
+                          "URGENT"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "REPORTED",
+                          "ASSIGNED",
+                          "IN_PROGRESS",
+                          "RESOLVED",
+                          "CLOSED"
+                        ]
+                      },
+                      "aiStatus": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING",
+                          "OK",
+                          "FALLBACK"
+                        ]
+                      },
+                      "aiCategory": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                          "PLUMBING",
+                          "ELECTRICAL",
+                          "STRUCTURAL",
+                          "ELEVATOR",
+                          "CLEANING",
+                          "SECURITY",
+                          "NOISE",
+                          "OTHER"
+                        ]
+                      },
+                      "aiPriority": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                          "LOW",
+                          "MEDIUM",
+                          "HIGH",
+                          "URGENT"
+                        ]
+                      },
+                      "aiConfidence": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "aiReason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "description",
+                      "photoUrl",
+                      "originalLang",
+                      "category",
+                      "priority",
+                      "status",
+                      "aiStatus",
+                      "aiCategory",
+                      "aiPriority",
+                      "aiConfidence",
+                      "aiReason",
+                      "createdAt",
+                      "updatedAt"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/{id}": {
+      "patch": {
+        "summary": "Admin updates report status",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "REPORTED",
+                      "ASSIGNED",
+                      "IN_PROGRESS",
+                      "RESOLVED",
+                      "CLOSED"
+                    ]
+                  },
+                  "resolutionNotes": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "originalLang": {
+                      "type": "string",
+                      "enum": [
+                        "AM",
+                        "OM",
+                        "EN"
+                      ]
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "PLUMBING",
+                        "ELECTRICAL",
+                        "STRUCTURAL",
+                        "ELEVATOR",
+                        "CLEANING",
+                        "SECURITY",
+                        "NOISE",
+                        "OTHER"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "enum": [
+                        "LOW",
+                        "MEDIUM",
+                        "HIGH",
+                        "URGENT"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "REPORTED",
+                        "ASSIGNED",
+                        "IN_PROGRESS",
+                        "RESOLVED",
+                        "CLOSED"
+                      ]
+                    },
+                    "aiStatus": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "OK",
+                        "FALLBACK"
+                      ]
+                    },
+                    "aiCategory": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        "PLUMBING",
+                        "ELECTRICAL",
+                        "STRUCTURAL",
+                        "ELEVATOR",
+                        "CLEANING",
+                        "SECURITY",
+                        "NOISE",
+                        "OTHER"
+                      ]
+                    },
+                    "aiPriority": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        "LOW",
+                        "MEDIUM",
+                        "HIGH",
+                        "URGENT"
+                      ]
+                    },
+                    "aiConfidence": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "aiReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "photoUrl",
+                    "originalLang",
+                    "category",
+                    "priority",
+                    "status",
+                    "aiStatus",
+                    "aiCategory",
+                    "aiPriority",
+                    "aiConfidence",
+                    "aiReason",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/super/condos": {
+      "post": {
+        "summary": "Super Admin creates a new condominium",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "city": {
+                    "type": "string",
+                    "default": "Addis Ababa"
+                  },
+                  "subCity": {
+                    "type": "string"
+                  },
+                  "woreda": {
+                    "type": "string"
+                  },
+                  "kebele": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 5
+                  },
+                  "treasury": {
+                    "type": "object",
+                    "properties": {
+                      "bankName": {
+                        "type": "string"
+                      },
+                      "accountNumber": {
+                        "type": "string"
+                      },
+                      "accountName": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "bankName",
+                      "accountNumber",
+                      "accountName"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "address"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Condo created with generated code"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/blocks": {
+      "post": {
+        "summary": "Admin creates a block",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
+                  },
+                  "floors": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Block created"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/units": {
+      "post": {
+        "summary": "Admin creates a unit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "blockId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "floorNo": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "unitNo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "blockId",
+                  "floorNo",
+                  "unitNo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Unit created"
+          }
+        }
+      }
+    },
+    "/api/v1/equbs": {
+      "post": {
+        "summary": "Admin creates an Equb",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "contributionAmount": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "cycleDays": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "maxMembers": {
+                    "type": "integer",
+                    "minimum": 2
+                  }
+                },
+                "required": [
+                  "name",
+                  "originalLang",
+                  "contributionAmount",
+                  "cycleDays",
+                  "maxMembers"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Equb created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "OPEN",
+                        "ACTIVE",
+                        "COMPLETED",
+                        "CANCELLED"
+                      ]
+                    },
+                    "contributionAmount": {
+                      "type": "string"
+                    },
+                    "cycleDays": {
+                      "type": "number"
+                    },
+                    "maxMembers": {
+                      "type": "number"
+                    },
+                    "currentRound": {
+                      "type": "number"
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "contributionAmount",
+                    "cycleDays",
+                    "maxMembers",
+                    "currentRound",
+                    "memberCount"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/equbs/{id}/draw": {
+      "post": {
+        "summary": "Admin draws a random winner for the current round",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Winner drawn and disbursement created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "roundNo": {
+                      "type": "number"
+                    },
+                    "winnerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "winnerName": {
+                      "type": "string"
+                    },
+                    "payoutAmount": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "roundNo",
+                    "winnerId",
+                    "winnerName",
+                    "payoutAmount",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/iddirs": {
+      "post": {
+        "summary": "Admin creates an Iddir",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "monthlyContribution": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "monthlyContribution"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Iddir created"
+          }
+        }
+      }
+    },
+    "/api/v1/iddirs/{id}/claims": {
+      "post": {
+        "summary": "Resident submits a claim",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "FUNERAL",
+                      "ILLNESS",
+                      "EMERGENCY",
+                      "OTHER"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "amountRequested": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "reason",
+                  "amountRequested"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Claim submitted"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/iddirs/{id}/claims/{claimId}/approve": {
+      "post": {
+        "summary": "Admin approves a claim and creates disbursement",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "claimId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amountApproved": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "adminNote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "amountApproved"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Claim approved"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms": {
+      "post": {
+        "summary": "Resident lists a room for rent",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "enum": [
+                      "STUDIO",
+                      "ONE_BEDROOM",
+                      "TWO_BEDROOM",
+                      "THREE_BEDROOM"
+                    ]
+                  },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "blockName": {
+                    "type": "string"
+                  },
+                  "floorNo": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true
+                  },
+                  "contactPhone": {
+                    "type": "string",
+                    "pattern": "^\\+251[97]\\d{8}$"
+                  }
+                },
+                "required": [
+                  "model",
+                  "price",
+                  "originalLang",
+                  "title",
+                  "contactPhone"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Room listing created"
+          }
+        }
+      },
+      "get": {
+        "summary": "List room listings",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of room listings"
+          }
+        }
+      }
+    },
+    "/api/v1/rooms/{id}": {
+      "patch": {
+        "summary": "Update room status",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "AVAILABLE",
+                      "RESERVED",
+                      "RENTED",
+                      "WITHDRAWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Room status updated"
+          }
+        }
+      }
+    },
+    "/api/v1/lost-found": {
+      "post": {
+        "summary": "Resident reports a lost/found item",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "LOST",
+                      "FOUND"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "ELECTRONICS",
+                      "DOCUMENTS",
+                      "KEYS",
+                      "CLOTHING",
+                      "JEWELRY",
+                      "OTHER"
+                    ]
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "location": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "dateLostFound": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "type",
+                  "category",
+                  "originalLang",
+                  "title",
+                  "dateLostFound"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lost/found item created"
+          }
+        }
+      },
+      "get": {
+        "summary": "List lost/found items",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of lost/found items"
+          }
+        }
+      }
+    },
+    "/api/v1/lost-found/{id}": {
+      "patch": {
+        "summary": "Update lost/found item status",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "MATCHED",
+                      "CLAIMED",
+                      "ARCHIVED"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Item status updated"
+          }
+        }
+      }
+    },
+    "/api/v1/public/promotions": {
+      "post": {
+        "summary": "Business submits a promotion (public, no login)",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "PLATFORM",
+                      "CONDO"
+                    ],
+                    "default": "PLATFORM"
+                  },
+                  "condoId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "businessName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "contactPerson": {
+                    "type": "string"
+                  },
+                  "contactPhone": {
+                    "type": "string",
+                    "pattern": "^\\+251[97]\\d{8}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "websiteUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "SHOP",
+                      "FOOD",
+                      "FASHION",
+                      "ELECTRONICS",
+                      "SERVICE",
+                      "PRODUCT",
+                      "EVENT",
+                      "OTHER"
+                    ]
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 2000
+                  },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "businessName",
+                  "contactPhone",
+                  "category",
+                  "originalLang",
+                  "title",
+                  "description",
+                  "price",
+                  "expiresAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Promotion submitted for review"
+          }
+        }
+      },
+      "get": {
+        "summary": "List public promotions (no login)",
+        "responses": {
+          "200": {
+            "description": "List of approved promotions"
+          }
+        }
+      }
+    },
+    "/api/v1/super/promotions/{id}/review": {
+      "post": {
+        "summary": "Super Admin reviews a promotion",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT"
+                    ]
+                  },
+                  "rejectionReason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Promotion reviewed and published"
+          }
+        }
+      }
+    }
+  }
 }
