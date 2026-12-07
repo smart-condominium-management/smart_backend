@@ -225,4 +225,37 @@ export const LostFoundStatus = {
 } as const;
 export type LostFoundStatus = (typeof LostFoundStatus)[keyof typeof LostFoundStatus];
 
+export const PromotionScope = {
+  PLATFORM: "PLATFORM",
+  CONDO: "CONDO",
+} as const;
+export type PromotionScope = (typeof PromotionScope)[keyof typeof PromotionScope];
 
+export const PromotionCategory = {
+  SHOP: "SHOP",
+  FOOD: "FOOD",
+  FASHION: "FASHION",
+  ELECTRONICS: "ELECTRONICS",
+  SERVICE: "SERVICE",
+  PRODUCT: "PRODUCT",
+  EVENT: "EVENT",
+  OTHER: "OTHER",
+} as const;
+export type PromotionCategory = (typeof PromotionCategory)[keyof typeof PromotionCategory];
+
+export const PromotionStatus = {
+  PENDING_REVIEW: "PENDING_REVIEW",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  ACTIVE: "ACTIVE",
+  EXPIRED: "EXPIRED",
+  CANCELLED: "CANCELLED",
+} as const;
+export type PromotionStatus = (typeof PromotionStatus)[keyof typeof PromotionStatus];
+
+export const PromotionPaymentStatus = {
+  UNPAID: "UNPAID",
+  PAID: "PAID",
+  REFUNDED: "REFUNDED",
+} as const;
+export type PromotionPaymentStatus = (typeof PromotionPaymentStatus)[keyof typeof PromotionPaymentStatus];
