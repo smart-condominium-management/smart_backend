@@ -13,6 +13,8 @@ import { residentReportRouter, adminReportRouter } from "./modules/report/report
 import { superAdminRouter, adminPropertyRouter } from "./modules/condo/condo.routes";
 import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
+import roomRouter from "./modules/room/room.routes";
+import lostFoundRouter from "./modules/lostfound/lostfound.routes";
 
 export function createApp() {
   const app = express();
@@ -46,6 +48,9 @@ app.use(`${env.API_BASE_PATH}/admin/equbs`, adminEqubRouter);
 
 app.use(`${env.API_BASE_PATH}/iddirs`, iddirRouter);
 app.use(`${env.API_BASE_PATH}/admin/iddirs`, adminIddirRouter);
+
+app.use(`${env.API_BASE_PATH}/rooms`, roomRouter);
+app.use(`${env.API_BASE_PATH}/lost-found`, lostFoundRouter);
 
   // Error handling
   app.use(notFoundHandler);

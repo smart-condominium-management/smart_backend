@@ -184,3 +184,45 @@ export const IddirClaimStatus = {
   PAID: "PAID",
 } as const;
 export type IddirClaimStatus = (typeof IddirClaimStatus)[keyof typeof IddirClaimStatus];
+
+export const RoomModel = {
+  STUDIO: "STUDIO",
+  ONE_BEDROOM: "ONE_BEDROOM",
+  TWO_BEDROOM: "TWO_BEDROOM",
+  THREE_BEDROOM: "THREE_BEDROOM",
+} as const;
+export type RoomModel = (typeof RoomModel)[keyof typeof RoomModel];
+
+export const RoomListingStatus = {
+  AVAILABLE: "AVAILABLE",
+  RESERVED: "RESERVED",
+  RENTED: "RENTED",
+  WITHDRAWN: "WITHDRAWN",
+} as const;
+export type RoomListingStatus = (typeof RoomListingStatus)[keyof typeof RoomListingStatus];
+
+export const LostFoundType = {
+  LOST: "LOST",
+  FOUND: "FOUND",
+} as const;
+export type LostFoundType = (typeof LostFoundType)[keyof typeof LostFoundType];
+
+export const LostFoundCategory = {
+  ELECTRONICS: "ELECTRONICS",
+  DOCUMENTS: "DOCUMENTS",
+  KEYS: "KEYS",
+  CLOTHING: "CLOTHING",
+  JEWELRY: "JEWELRY",
+  OTHER: "OTHER",
+} as const;
+export type LostFoundCategory = (typeof LostFoundCategory)[keyof typeof LostFoundCategory];
+
+export const LostFoundStatus = {
+  OPEN: "OPEN",
+  MATCHED: "MATCHED",
+  CLAIMED: "CLAIMED",
+  ARCHIVED: "ARCHIVED",
+} as const;
+export type LostFoundStatus = (typeof LostFoundStatus)[keyof typeof LostFoundStatus];
+
+
