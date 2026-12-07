@@ -19,6 +19,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "openapi-to-postmanv2": "^6.4.6",
     "socket.io-client": "^4.8.4"
   }
 }
