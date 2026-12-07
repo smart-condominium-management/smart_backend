@@ -135,3 +135,20 @@ export const ReportPriority = {
   URGENT: "URGENT",
 } as const;
 export type ReportPriority = (typeof ReportPriority)[keyof typeof ReportPriority];
+
+export const EqubStatus = {
+  OPEN: "OPEN",
+  ACTIVE: "ACTIVE",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
+} as const;
+export type EqubStatus = (typeof EqubStatus)[keyof typeof EqubStatus];
+
+export const EqubMemberStatus = {
+  REQUESTED: "REQUESTED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  LEFT: "LEFT",
+  SUSPENDED: "SUSPENDED",
+} as const;
+export type EqubMemberStatus = (typeof EqubMemberStatus)[keyof typeof EqubMemberStatus];

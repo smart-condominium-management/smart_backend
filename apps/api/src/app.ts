@@ -11,6 +11,7 @@ import { announcementRouter } from "./modules/announcement/announcement.routes";
 import filesRouter from "./modules/files/files.routes";
 import { residentReportRouter, adminReportRouter } from "./modules/report/report.routes";
 import { superAdminRouter, adminPropertyRouter } from "./modules/condo/condo.routes";
+import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 
 export function createApp() {
   const app = express();
@@ -38,6 +39,9 @@ export function createApp() {
 
   app.use(`${env.API_BASE_PATH}/super`, superAdminRouter);
 app.use(`${env.API_BASE_PATH}/admin`, adminPropertyRouter);
+
+app.use(`${env.API_BASE_PATH}/equbs`, equbRouter);
+app.use(`${env.API_BASE_PATH}/admin/equbs`, adminEqubRouter);
 
   // Error handling
   app.use(notFoundHandler);
