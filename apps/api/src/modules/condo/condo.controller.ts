@@ -1,0 +1,50 @@
+import type { Request, Response, NextFunction } from "express";
+import * as condoService from "./condo.service";
+
+export const createCondo = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await condoService.createCondo(req.user!.id, req.body);
+    res.status(201).json(result);
+  } catch (err) { next(err); }
+};
+
+export const listCondos = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await condoService.getCondos();
+    res.status(200).json(result);
+  } catch (err) { next(err); }
+};
+
+export const createBlock = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await condoService.createBlock(req.scope!.condoId, req.body.name, req.body.floors);
+    res.status(201).json(result);
+  } catch (err) { next(err); }
+};
+
+export const listBlocks = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await condoService.getBlocks(req.scope!.condoId);
+    res.status(200).json(result);
+  } catch (err) { next(err); }
+};
+
+export const createUnit = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await condoService.createUnit(
+      req.scope!.condoId,
+      req.body.blockId,
+      req.body.floorNo,
+      req.body.unitNo
+    );
+    res.status(201).json(result);
+  } catch (err) { next(err); }
+};
+
+export const listUnits = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const blockId = req.query.blockId as string | undefined;
+    const result = await condoService.getUnits(req.scope!.condoId, blockId);
+    res.status(200).json(result);
+  } catch (err) { next(err); }
+};
