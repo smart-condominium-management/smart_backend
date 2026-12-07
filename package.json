@@ -10,16 +10,15 @@
   "scripts": {
     "dev": "npm run dev -w @smart-condo/api",
     "build": "npm run build -w @smart-condo/contracts && npm run build -w @smart-condo/api",
+    "start": "npm start -w @smart-condo/api",
     "openapi": "npm run openapi -w @smart-condo/contracts",
     "db:generate": "npm run db:generate -w @smart-condo/api",
     "db:migrate": "npm run db:migrate -w @smart-condo/api",
-    "db:seed": "npm run db:seed -w @smart-condo/api"
+    "db:seed": "npm run db:seed -w @smart-condo/api",
+    "db:verify": "npm run db:verify -w @smart-condo/api",
+    "test": "npm run test -w @smart-condo/api"
   },
   "engines": {
     "node": ">=20"
-  },
-  "devDependencies": {
-    "openapi-to-postmanv2": "^6.4.6",
-    "socket.io-client": "^4.8.4"
   }
 }
