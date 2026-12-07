@@ -152,3 +152,35 @@ export const EqubMemberStatus = {
   SUSPENDED: "SUSPENDED",
 } as const;
 export type EqubMemberStatus = (typeof EqubMemberStatus)[keyof typeof EqubMemberStatus];
+
+export const IddirStatus = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+} as const;
+export type IddirStatus = (typeof IddirStatus)[keyof typeof IddirStatus];
+
+export const IddirMemberStatus = {
+  REQUESTED: "REQUESTED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  LEFT: "LEFT",
+  SUSPENDED: "SUSPENDED",
+} as const;
+export type IddirMemberStatus = (typeof IddirMemberStatus)[keyof typeof IddirMemberStatus];
+
+export const IddirClaimType = {
+  FUNERAL: "FUNERAL",
+  ILLNESS: "ILLNESS",
+  EMERGENCY: "EMERGENCY",
+  OTHER: "OTHER",
+} as const;
+export type IddirClaimType = (typeof IddirClaimType)[keyof typeof IddirClaimType];
+
+export const IddirClaimStatus = {
+  SUBMITTED: "SUBMITTED",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  PAID: "PAID",
+} as const;
+export type IddirClaimStatus = (typeof IddirClaimStatus)[keyof typeof IddirClaimStatus];
