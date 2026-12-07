@@ -16,6 +16,7 @@ const doc = generator.generateDocument({
     description: "Prototype API & Integration Contract — generated from Zod schemas",
   },
   servers: [
+    { url: "https://smart-backend-d003.onrender.com", description: "Production (Render)" },
     { url: "http://localhost:4000", description: "Local dev" },
   ],
 });
