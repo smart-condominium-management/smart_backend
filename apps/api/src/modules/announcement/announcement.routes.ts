@@ -31,3 +31,10 @@ announcementRouter.post(
   validate(CreateAnnouncementBodySchema),
   announcementController.preview
 );
+announcementRouter.get(
+  "/:id/read-stats",
+  requireAuth,
+  requireRoles("CONDO_ADMIN", "SUPER_ADMIN"),
+  tenantScope,
+  announcementController.getReadStats
+);

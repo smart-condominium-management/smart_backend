@@ -960,6 +960,65 @@
         }
       }
     },
+    "/api/v1/payments/me": {
+      "get": {
+        "summary": "Resident lists own payments (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "flutter-resident"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of payments"
+          }
+        }
+      }
+    },
     "/api/v1/admin/payments/{id}/approve": {
       "post": {
         "summary": "Admin approves a payment",
@@ -1230,15 +1289,48 @@
     },
     "/api/v1/admin/payments": {
       "get": {
-        "summary": "Admin lists payments",
+        "summary": "Admin lists payments (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of payments"
+            "description": "Paginated list of payments"
           }
         }
       }
@@ -1425,7 +1517,7 @@
         }
       },
       "get": {
-        "summary": "List announcements (trilingual)",
+        "summary": "List announcements (trilingual, paginated)",
         "security": [
           {
             "bearerAuth": []
@@ -1434,11 +1526,37 @@
         "parameters": [
           {
             "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
               "type": "string",
               "enum": [
                 "AM",
                 "OM",
-                "EN"
+                "EN",
+                "am",
+                "om",
+                "en"
               ]
             },
             "required": false,
@@ -1448,7 +1566,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List of announcements",
+            "description": "Paginated list of announcements",
             "content": {
               "application/json": {
                 "schema": {
@@ -1682,6 +1800,11 @@
                       "OM",
                       "EN"
                     ]
+                  },
+                  "file": {
+                    "type": "string",
+                    "description": "Optional photo of the issue",
+                    "format": "binary"
                   }
                 },
                 "required": [
@@ -1828,13 +1951,36 @@
     },
     "/api/v1/admin/reports": {
       "get": {
-        "summary": "Admin lists condo reports",
+        "summary": "Admin lists condo reports (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
         "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
           {
             "schema": {
               "type": "string"
@@ -1865,7 +2011,7 @@
         ],
         "responses": {
           "200": {
-            "description": "List of reports",
+            "description": "Paginated list of reports",
             "content": {
               "application/json": {
                 "schema": {
@@ -2365,6 +2511,313 @@
             "description": "Condo created with generated code"
           }
         }
+      },
+      "get": {
+        "summary": "Super Admin lists all condominiums (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of condos with resident counts"
+          }
+        }
+      }
+    },
+    "/api/v1/super/condos/{id}": {
+      "get": {
+        "summary": "Super Admin gets condo detail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condo detail with blocks, units, staff"
+          }
+        }
+      }
+    },
+    "/api/v1/super/condos/{id}/admin": {
+      "post": {
+        "summary": "Super Admin assigns a condo admin by phone",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phoneNumber": {
+                    "type": "string",
+                    "pattern": "^\\+251[97]\\d{8}$"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 2
+                  }
+                },
+                "required": [
+                  "phoneNumber",
+                  "fullName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Admin assigned"
+          }
+        }
+      }
+    },
+    "/api/v1/super/promotions": {
+      "get": {
+        "summary": "Super Admin lists all promotions (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of promotions across all statuses"
+          }
+        }
+      }
+    },
+    "/api/v1/super/promotions/{id}/review": {
+      "post": {
+        "summary": "Super Admin reviews a promotion",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT"
+                    ]
+                  },
+                  "rejectionReason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "decision"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Promotion reviewed and published"
+          }
+        }
+      }
+    },
+    "/api/v1/super/promotions/{id}/mark-paid": {
+      "post": {
+        "summary": "Super Admin marks a promotion as paid",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Promotion marked as paid"
+          }
+        }
+      }
+    },
+    "/api/v1/super/dashboard": {
+      "get": {
+        "summary": "Super Admin dashboard counts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counts of condos, residents, pending payments, pending promotions"
+          }
+        }
+      }
+    },
+    "/api/v1/super/revenue": {
+      "get": {
+        "summary": "Super Admin platform revenue",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Total revenue and payment count"
+          }
+        }
+      }
+    },
+    "/api/v1/super/audit-log": {
+      "get": {
+        "summary": "Super Admin recent audit log (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of audit log entries"
+          }
+        }
       }
     },
     "/api/v1/admin/blocks": {
@@ -2406,15 +2859,40 @@
         }
       },
       "get": {
-        "summary": "Admin lists blocks",
+        "summary": "Admin lists blocks (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of blocks"
+            "description": "Paginated list of blocks"
           }
         }
       }
@@ -2464,30 +2942,97 @@
         }
       },
       "get": {
-        "summary": "Admin lists units",
+        "summary": "Admin lists units (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "blockId",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of units"
+            "description": "Paginated list of units"
           }
         }
       }
     },
     "/api/v1/admin/residents": {
       "get": {
-        "summary": "Admin lists residents",
+        "summary": "Admin lists residents (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of residents"
+            "description": "Paginated list of residents"
           }
         }
       }
@@ -2671,6 +3216,44 @@
                 }
               }
             }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Equbs (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of Equbs"
           }
         }
       }
@@ -2870,7 +3453,7 @@
     },
     "/api/v1/admin/iddirs/{id}/claims": {
       "get": {
-        "summary": "Admin lists claims for an Iddir",
+        "summary": "Admin lists claims for an Iddir (paginated)",
         "security": [
           {
             "bearerAuth": []
@@ -2885,11 +3468,34 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "List of claims"
+            "description": "Paginated list of claims"
           }
         }
       }
@@ -3025,15 +3631,40 @@
         }
       },
       "get": {
-        "summary": "List room listings",
+        "summary": "List room listings (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of room listings"
+            "description": "Paginated list of room listings"
           }
         }
       }
@@ -3163,15 +3794,40 @@
         }
       },
       "get": {
-        "summary": "List lost/found items",
+        "summary": "List lost/found items (paginated)",
         "security": [
           {
             "bearerAuth": []
           }
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of lost/found items"
+            "description": "Paginated list of lost/found items"
           }
         }
       }
@@ -3327,17 +3983,42 @@
         }
       },
       "get": {
-        "summary": "List public promotions (no login)",
+        "summary": "List public promotions (no login, paginated)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "List of approved promotions"
+            "description": "Paginated list of approved promotions"
           }
         }
       }
     },
-    "/api/v1/super/promotions/{id}/review": {
+    "/api/v1/admin/promotions": {
       "post": {
-        "summary": "Super Admin reviews a promotion",
+        "summary": "Condo admin submits a promotion on behalf of a business",
         "security": [
           {
             "bearerAuth": []
@@ -3347,11 +4028,13 @@
           {
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "enum": [
+                "react-web"
+              ]
             },
             "required": true,
-            "name": "id",
-            "in": "path"
+            "name": "X-Client-App",
+            "in": "header"
           }
         ],
         "requestBody": {
@@ -3360,27 +4043,125 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "decision": {
+                  "scope": {
                     "type": "string",
                     "enum": [
-                      "APPROVE",
-                      "REJECT"
+                      "PLATFORM",
+                      "CONDO"
+                    ],
+                    "default": "PLATFORM"
+                  },
+                  "condoId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "businessName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "contactPerson": {
+                    "type": "string"
+                  },
+                  "contactPhone": {
+                    "type": "string",
+                    "pattern": "^\\+251[97]\\d{8}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "websiteUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "SHOP",
+                      "FOOD",
+                      "FASHION",
+                      "ELECTRONICS",
+                      "SERVICE",
+                      "PRODUCT",
+                      "EVENT",
+                      "OTHER"
                     ]
                   },
-                  "rejectionReason": {
-                    "type": "string"
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 2000
+                  },
+                  "price": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
                   }
                 },
                 "required": [
-                  "decision"
+                  "businessName",
+                  "contactPhone",
+                  "category",
+                  "originalLang",
+                  "title",
+                  "description",
+                  "price",
+                  "expiresAt"
                 ]
               }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "Promotion reviewed and published"
+          "201": {
+            "description": "Promotion submitted for review"
+          }
+        }
+      }
+    },
+    "/api/v1/files/upload": {
+      "post": {
+        "summary": "Upload a file (multipart). Returns URL for frontIdUrl/backIdUrl/receiptUrl.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded — returns { url, filename, size, mimetype }"
           }
         }
       }

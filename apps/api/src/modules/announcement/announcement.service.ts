@@ -164,3 +164,18 @@ export async function previewAnnouncement(body: CreateAnnouncementBody) {
     aiStatus: aiResult.aiStatus,
   };
 }
+// Add to the bottom of the file:
+export async function getReadStats(announcementId: string, condoId: string) {
+  const ann = await prisma.announcement.findFirst({ where: { id: announcementId, condoId } });
+  if (!ann) throw new AppError(ErrorCode.NOT_FOUND, 404, "Announcement not found");
+
+  const totalResidents = await prisma.user.count({ where: { condoId, roles: { has: "RESIDENT" }, status: "ACTIVE" } });
+  const readCount = await prisma.announcementRead.count({ where: { announcementId } });
+
+  return {
+    totalResidents,
+    readCount,
+    unreadCount: totalResidents - readCount,
+    readPercentage: totalResidents === 0 ? 0 : Math.round((readCount / totalResidents) * 100),
+  };
+}

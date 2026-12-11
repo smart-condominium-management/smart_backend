@@ -35,3 +35,8 @@ export const preview = async (req: Request, res: Response, next: NextFunction) =
   try { res.status(200).json(await announcementService.previewAnnouncement(req.body)); }
   catch (err) { next(err); }
 };
+export const getReadStats = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json(await announcementService.getReadStats(req.params.id, req.scope!.condoId));
+  } catch (err) { next(err); }
+};

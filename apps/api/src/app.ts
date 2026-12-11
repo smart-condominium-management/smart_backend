@@ -15,7 +15,8 @@ import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
 import roomRouter from "./modules/room/room.routes";
 import lostFoundRouter from "./modules/lostfound/lostfound.routes";
-import { publicPromotionRouter, superPromotionRouter } from "./modules/promotion/promotion.routes";
+import { publicPromotionRouter, adminPromotionRouter, superPromotionRouter } from "./modules/promotion/promotion.routes";
+import dashboardRouter from "./modules/dashboard/dashboard.routes";
 
 export function createApp() {
   const app = express();
@@ -53,8 +54,11 @@ app.use(`${env.API_BASE_PATH}/admin/iddirs`, adminIddirRouter);
 app.use(`${env.API_BASE_PATH}/rooms`, roomRouter);
 app.use(`${env.API_BASE_PATH}/lost-found`, lostFoundRouter);
 
+
 app.use(`${env.API_BASE_PATH}/public/promotions`, publicPromotionRouter);
+app.use(`${env.API_BASE_PATH}/admin/promotions`, adminPromotionRouter);
 app.use(`${env.API_BASE_PATH}/super/promotions`, superPromotionRouter);
+app.use(`${env.API_BASE_PATH}/admin/dashboard`, dashboardRouter);
 
   // Error handling
   app.use(notFoundHandler);

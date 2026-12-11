@@ -1,0 +1,75 @@
+import { PrismaClient, PromotionStatus } from "@prisma/client";
+import { AppError } from "../../lib/AppError";
+import { ErrorCode } from "@smart-condo/contracts";
+import { getPagination, paginated } from "../../lib/pagination";
+import type { Request } from "express";
+
+const prisma = new PrismaClient();
+
+export async function listCondos(req: Request) {
+  const p = getPagination(req);
+  const where = { deletedAt: null };
+  const [data, total] = await Promise.all([
+    prisma.condo.findMany({ where, include: { _count: { select: { users: true, blocks: true, units: true } } }, orderBy: { createdAt: "desc" }, skip: p.skip, take: p.limit }),
+    prisma.condo.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function getCondo(id: string) {
+  const condo = await prisma.condo.findUnique({ where: { id }, include: { blocks: true, units: true, users: { select: { id: true, fullName: true, roles: true } } } });
+  if (!condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Condo not found");
+  return condo;
+}
+
+export async function assignCondoAdmin(condoId: string, phoneNumber: string, fullName: string) {
+  const condo = await prisma.condo.findUnique({ where: { id: condoId } });
+  if (!condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Condo not found");
+  let user = await prisma.user.findFirst({ where: { phoneNumber } });
+  if (!user) {
+    user = await prisma.user.create({ data: { fullName, phoneNumber, passwordHash: "!temp", mustChangePassword: true, roles: ["CONDO_ADMIN"], status: "ACTIVE", condoId } });
+  } else {
+    await prisma.user.update({ where: { id: user.id }, data: { roles: { set: Array.from(new Set([...user.roles, "CONDO_ADMIN"])) as any }, condoId, status: "ACTIVE" } });
+  }
+  return user;
+}
+
+export async function listPromotions(req: Request, status?: PromotionStatus) {
+  const p = getPagination(req);
+  const where = status ? { status } : {};
+  const [data, total] = await Promise.all([
+    prisma.promotion.findMany({ where, include: { postedBy: { select: { fullName: true } } }, orderBy: { createdAt: "desc" }, skip: p.skip, take: p.limit }),
+    prisma.promotion.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function markPromotionPaid(promotionId: string) {
+  const promo = await prisma.promotion.findUnique({ where: { id: promotionId } });
+  if (!promo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Promotion not found");
+  return prisma.promotion.update({ where: { id: promotionId }, data: { paymentStatus: "PAID" } });
+}
+
+export async function getRevenue() {
+  const payments = await prisma.payment.aggregate({ where: { status: "APPROVED" }, _sum: { amount: true }, _count: true });
+  return { totalRevenue: payments._sum.amount?.toString() ?? "0.00", totalPayments: payments._count };
+}
+
+export async function getDashboard() {
+  const [condos, residents, pendingPayments, pendingPromotions] = await Promise.all([
+    prisma.condo.count({ where: { deletedAt: null } }),
+    prisma.user.count({ where: { roles: { has: "RESIDENT" }, deletedAt: null } }),
+    prisma.payment.count({ where: { status: "PENDING" } }),
+    prisma.promotion.count({ where: { status: "PENDING_REVIEW" } }),
+  ]);
+  return { condos, residents, pendingPayments, pendingPromotions };
+}
+
+export async function getAuditLog(req: Request) {
+  const p = getPagination(req);
+  const [data, total] = await Promise.all([
+    prisma.auditLog.findMany({ take: p.limit, skip: p.skip, orderBy: { createdAt: "desc" }, include: { actor: { select: { fullName: true, roles: true } } } }),
+    prisma.auditLog.count(),
+  ]);
+  return paginated(data, total, p);
+}

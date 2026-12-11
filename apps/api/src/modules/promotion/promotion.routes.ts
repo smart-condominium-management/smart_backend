@@ -1,13 +1,18 @@
 import { Router } from "express";
 import * as promotionController from "./promotion.controller";
 import { validate } from "../../middleware/validate";
-import { requireAuth, requireRoles } from "../../middleware/auth";
+import { requireAuth, requireRoles, tenantScope, requireClientApp } from "../../middleware/auth";
 import { CreatePromotionBodySchema, ReviewPromotionBodySchema } from "@smart-condo/contracts";
 
-// Public routes (no auth)
+// Public routes (no auth) — anonymous business submissions
 export const publicPromotionRouter = Router();
 publicPromotionRouter.get("/", promotionController.listPublic);
 publicPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.create);
+
+// Admin route — authenticated admin submits on behalf of business
+export const adminPromotionRouter = Router();
+adminPromotionRouter.use(requireAuth, requireRoles("CONDO_ADMIN"), requireClientApp("react-web"), tenantScope);
+adminPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.create);
 
 // Super admin routes
 export const superPromotionRouter = Router();
