@@ -5,6 +5,7 @@ export const CreateIddirBodySchema = z.object({
   name: z.string().min(2).max(100),
   description: z.string().optional(),
   monthlyContribution: z.string().regex(/^\d+(\.\d{1,2})?$/),
+   leaderId: z.string().uuid().optional(),
 });
 export type CreateIddirBody = z.infer<typeof CreateIddirBodySchema>;
 

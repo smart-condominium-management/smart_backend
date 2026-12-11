@@ -78,3 +78,7 @@ export const rejectPayment = async (req: Request, res: Response, next: NextFunct
     next(err);
   }
 };
+export const recordCashPayment = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(201).json(await financeService.recordCashPayment(req.user!.id, req.scope!.condoId, req.body)); }
+  catch (err) { next(err); }
+};

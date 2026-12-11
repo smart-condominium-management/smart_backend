@@ -589,4 +589,36 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       200: { description: "Promotion reviewed and published" },
     },
   });
+    
+  registry.registerPath({
+    method: "get", path: "/api/v1/admin/residents",
+    summary: "Admin lists residents", security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of residents" } },
+  });
+  registry.registerPath({
+    method: "get", path: "/api/v1/admin/payments",
+    summary: "Admin lists payments", security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of payments" } },
+  });
+  registry.registerPath({
+    method: "get", path: "/api/v1/admin/blocks",
+    summary: "Admin lists blocks", security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of blocks" } },
+  });
+  registry.registerPath({
+    method: "get", path: "/api/v1/admin/units",
+    summary: "Admin lists units", security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of units" } },
+  });
+  registry.registerPath({
+    method: "get", path: "/api/v1/admin/iddirs/{id}/claims",
+    summary: "Admin lists claims for an Iddir", security: [{ bearerAuth: [] }],
+    parameters: [{ schema: { type: "string", format: "uuid" }, required: true, name: "id", in: "path" }],
+    responses: { 200: { description: "List of claims" } },
+  });
+  registry.registerPath({
+    method: "post", path: "/api/v1/admin/payments/cash",
+    summary: "Admin records a cash payment", security: [{ bearerAuth: [] }],
+    responses: { 201: { description: "Cash payment recorded" } },
+  });
 }

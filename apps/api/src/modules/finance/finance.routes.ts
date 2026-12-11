@@ -22,3 +22,4 @@ const adminAuth = [requireAuth, requireRoles("CONDO_ADMIN", "SUPER_ADMIN"), requ
 adminFinanceRouter.get("/payments", ...adminAuth, financeController.getCondoPayments);
 adminFinanceRouter.post("/payments/:id/approve", ...adminAuth, financeController.approvePayment);
 adminFinanceRouter.post("/payments/:id/reject", ...adminAuth, validate(RejectPaymentBodySchema), financeController.rejectPayment);
+adminFinanceRouter.post("/payments/cash", ...adminAuth, financeController.recordCashPayment);

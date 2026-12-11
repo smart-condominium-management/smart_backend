@@ -81,3 +81,16 @@ export async function getUnits(condoId: string, blockId?: string) {
     orderBy: [{ blockId: "asc" }, { floorNo: "asc" }, { unitNo: "asc" }],
   });
 }
+export async function listResidents(condoId: string, status?: string) {
+  return prisma.user.findMany({
+    where: { condoId, deletedAt: null, ...(status ? { status: status as any } : {}) },
+    include: { unit: { include: { block: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function rejectResident(condoId: string, userId: string) {
+  const user = await prisma.user.findFirst({ where: { id: userId, condoId } });
+  if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
+  return prisma.user.update({ where: { id: userId }, data: { status: "SUSPENDED" } });
+}

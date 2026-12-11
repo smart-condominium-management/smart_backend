@@ -6,18 +6,19 @@ import { emitToCondo } from "../../lib/socket";
 
 const prisma = new PrismaClient();
 
-export async function createIddir(adminId: string, condoId: string, body: CreateIddirBody) {
+export async function createIddir(adminId: string, condoId: string, body: CreateIddirBody & { leaderId?: string }) {
   return prisma.iddir.create({
     data: {
-      condoId,
-      createdById: adminId,
-      leaderId: adminId, // For prototype, creator is leader
-      name: body.name,
-      description: body.description,
-      monthlyContribution: body.monthlyContribution,
-      status: IddirStatus.ACTIVE,
+      condoId, createdById: adminId,
+      leaderId: body.leaderId || adminId, // <-- Added
+      name: body.name, description: body.description,
+      monthlyContribution: body.monthlyContribution, status: IddirStatus.ACTIVE,
     },
   });
+}
+
+export async function listClaims(iddirId: string, condoId: string) {
+  return prisma.iddirClaim.findMany({ where: { iddirId, condoId }, orderBy: { createdAt: "desc" } });
 }
 
 export async function listIddirs(condoId: string) {

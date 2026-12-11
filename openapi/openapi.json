@@ -2146,6 +2146,19 @@
             "description": "Block created"
           }
         }
+      },
+      "get": {
+        "summary": "Admin lists blocks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of blocks"
+          }
+        }
       }
     },
     "/api/v1/admin/units": {
@@ -2189,6 +2202,19 @@
         "responses": {
           "201": {
             "description": "Unit created"
+          }
+        }
+      },
+      "get": {
+        "summary": "Admin lists units",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of units"
           }
         }
       }
@@ -2388,6 +2414,10 @@
                   "monthlyContribution": {
                     "type": "string",
                     "pattern": "^\\d+(\\.\\d{1,2})?$"
+                  },
+                  "leaderId": {
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
@@ -2955,6 +2985,77 @@
         "responses": {
           "200": {
             "description": "Promotion reviewed and published"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/residents": {
+      "get": {
+        "summary": "Admin lists residents",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of residents"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments": {
+      "get": {
+        "summary": "Admin lists payments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of payments"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/iddirs/{id}/claims": {
+      "get": {
+        "summary": "Admin lists claims for an Iddir",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of claims"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments/cash": {
+      "post": {
+        "summary": "Admin records a cash payment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Cash payment recorded"
           }
         }
       }

@@ -48,3 +48,12 @@ export const listUnits = async (req: Request, res: Response, next: NextFunction)
     res.status(200).json(result);
   } catch (err) { next(err); }
 };
+export const listResidents = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await condoService.listResidents(req.scope!.condoId, req.query.status as string)); }
+  catch (err) { next(err); }
+};
+
+export const rejectResident = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await condoService.rejectResident(req.scope!.condoId, req.params.id)); }
+  catch (err) { next(err); }
+};

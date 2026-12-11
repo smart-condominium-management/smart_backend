@@ -17,3 +17,5 @@ adminPropertyRouter.get("/blocks", ...adminAuth, condoController.listBlocks);
 adminPropertyRouter.post("/blocks", ...adminAuth, validate(CreateBlockBodySchema), condoController.createBlock);
 adminPropertyRouter.get("/units", ...adminAuth, condoController.listUnits);
 adminPropertyRouter.post("/units", ...adminAuth, validate(CreateUnitBodySchema), condoController.createUnit);
+adminPropertyRouter.get("/residents", ...adminAuth, condoController.listResidents);
+adminPropertyRouter.post("/residents/:id/reject", ...adminAuth, condoController.rejectResident);

@@ -21,3 +21,4 @@ adminIddirRouter.get("/", ...adminAuth, iddirController.list);
 adminIddirRouter.post("/:id/members/:memberId/approve", ...adminAuth, iddirController.approveMember);
 adminIddirRouter.post("/:id/generate-dues", ...adminAuth, iddirController.generateDues);
 adminIddirRouter.post("/:id/claims/:claimId/approve", ...adminAuth, validate(ApproveClaimBodySchema), iddirController.approveClaim);
+adminIddirRouter.get("/:id/claims", ...adminAuth, iddirController.listClaims);

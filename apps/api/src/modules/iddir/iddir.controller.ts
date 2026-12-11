@@ -42,3 +42,7 @@ export const approveClaim = async (req: Request, res: Response, next: NextFuncti
     res.status(200).json(await iddirService.approveClaim(req.user!.id, req.params.id, req.params.claimId, req.scope!.condoId, req.body));
   } catch (err) { next(err); }
 };
+export const listClaims = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await iddirService.listClaims(req.params.id, req.scope!.condoId)); }
+  catch (err) { next(err); }
+};

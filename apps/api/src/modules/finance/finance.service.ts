@@ -307,3 +307,16 @@ export async function getCondoPayments(condoId: string, status?: PaymentStatus) 
     orderBy: { createdAt: "desc" },
   });
 }
+export async function recordCashPayment(adminId: string, condoId: string, body: { userId: string, amount: string }) {
+  const user = await prisma.user.findFirst({ where: { id: body.userId, condoId } });
+  if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
+
+  const payment = await prisma.payment.create({
+    data: {
+      condoId, userId: body.userId, amount: body.amount, method: "CASH",
+      referenceNumber: `CASH-${Date.now()}`, provider: "MANUAL",
+      status: "APPROVED", approvedById: adminId, approvedAt: new Date(),
+    }
+  });
+  return payment;
+}
