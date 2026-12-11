@@ -4,7 +4,6 @@ import { ReportStatus } from "@prisma/client";
 
 export const create = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // req.file is populated by Multer if a photo was uploaded
     const filePath = req.file ? req.file.filename : null;
     const result = await reportService.createReport(
       req.user!.id,
@@ -38,6 +37,15 @@ export const listCondo = async (req: Request, res: Response, next: NextFunction)
   }
 };
 
+export const getById = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await reportService.getReportById(req.params.id, req.scope!.condoId);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const updateStatus = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await reportService.updateReportStatus(
@@ -45,6 +53,21 @@ export const updateStatus = async (req: Request, res: Response, next: NextFuncti
       req.scope!.condoId,
       req.params.id,
       req.body
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const assign = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await reportService.assignReport(
+      req.user!.id,
+      req.scope!.condoId,
+      req.params.id,
+      req.body.assignedToId,
+      req.body.priority
     );
     res.status(200).json(result);
   } catch (err) {

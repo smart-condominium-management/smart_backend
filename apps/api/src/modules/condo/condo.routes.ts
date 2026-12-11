@@ -19,3 +19,4 @@ adminPropertyRouter.get("/units", ...adminAuth, condoController.listUnits);
 adminPropertyRouter.post("/units", ...adminAuth, validate(CreateUnitBodySchema), condoController.createUnit);
 adminPropertyRouter.get("/residents", ...adminAuth, condoController.listResidents);
 adminPropertyRouter.post("/residents/:id/reject", ...adminAuth, condoController.rejectResident);
+adminPropertyRouter.post("/residents/:id/remind", ...adminAuth, condoController.sendReminder);

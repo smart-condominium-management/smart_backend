@@ -94,18 +94,19 @@ export async function createPayment(
     throw new AppError(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 400, "Payment amount exceeds outstanding balance");
   }
 
-  const payment = await prisma.payment.create({
-    data: {
-      condoId,
-      userId,
-      amount: body.amount,
-      method: body.method,
-      referenceNumber: body.referenceNumber,
-      idempotencyKey,
-      provider: "MANUAL",
-      status: PaymentStatus.PENDING,
-    },
-  });
+      const payment = await prisma.payment.create({
+      data: {
+        condoId,
+        userId,
+        amount: body.amount,
+        method: body.method,
+        referenceNumber: body.referenceNumber,
+        idempotencyKey,
+        provider: "MANUAL",
+        status: PaymentStatus.PENDING,
+        receiptUrl: body.receiptUrl ?? null, // NEW
+      },
+    });
 
   return {
     id: payment.id,

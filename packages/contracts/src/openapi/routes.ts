@@ -79,19 +79,11 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/auth/register",
     summary: "Register a new resident",
     request: {
-      body: {
-        content: { "application/json": { schema: RegisterBodySchema } },
-      },
+      body: { content: { "application/json": { schema: RegisterBodySchema } } },
     },
     responses: {
-      201: {
-        description: "Registration created",
-        content: { "application/json": { schema: RegisterResponseSchema } },
-      },
-      400: {
-        description: "Validation error",
-        content: { "application/json": { schema: errorSchema } },
-      },
+      201: { description: "Registration created", content: { "application/json": { schema: RegisterResponseSchema } } },
+      400: { description: "Validation error", content: { "application/json": { schema: errorSchema } } },
     },
   });
 
@@ -100,22 +92,12 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/auth/login",
     summary: "Login with phone and password",
     request: {
-      headers: z.object({
-        "X-Client-App": z.enum(["flutter-resident", "react-web"]),
-      }),
-      body: {
-        content: { "application/json": { schema: LoginBodySchema } },
-      },
+      headers: z.object({ "X-Client-App": z.enum(["flutter-resident", "react-web"]) }),
+      body: { content: { "application/json": { schema: LoginBodySchema } } },
     },
     responses: {
-      200: {
-        description: "Login successful",
-        content: { "application/json": { schema: LoginResponseSchema } },
-      },
-      403: {
-        description: "Role not allowed or account not verified",
-        content: { "application/json": { schema: errorSchema } },
-      },
+      200: { description: "Login successful", content: { "application/json": { schema: LoginResponseSchema } } },
+      403: { description: "Role not allowed or account not verified", content: { "application/json": { schema: errorSchema } } },
     },
   });
 
@@ -123,17 +105,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/v1/auth/refresh",
     summary: "Refresh access token",
-    request: {
-      body: {
-        content: { "application/json": { schema: RefreshBodySchema } },
-      },
-    },
-    responses: {
-      200: {
-        description: "New tokens issued",
-        content: { "application/json": { schema: LoginResponseSchema } },
-      },
-    },
+    request: { body: { content: { "application/json": { schema: RefreshBodySchema } } } },
+    responses: { 200: { description: "New tokens issued", content: { "application/json": { schema: LoginResponseSchema } } } },
   });
 
   registry.registerPath({
@@ -141,12 +114,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/auth/me",
     summary: "Get current user",
     security: [{ bearerAuth: [] }],
-    responses: {
-      200: {
-        description: "User data",
-        content: { "application/json": { schema: AuthUserSchema } },
-      },
-    },
+    responses: { 200: { description: "User data", content: { "application/json": { schema: AuthUserSchema } } } },
   });
 
   // ---------------------------------------------------------------- FINANCE
@@ -155,17 +123,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/residents/me/balance",
     summary: "Get resident balance",
     security: [{ bearerAuth: [] }],
-    request: {
-      headers: z.object({
-        "X-Client-App": z.literal("flutter-resident"),
-      }),
-    },
-    responses: {
-      200: {
-        description: "Resident balance",
-        content: { "application/json": { schema: BalanceResponseSchema } },
-      },
-    },
+    request: { headers: z.object({ "X-Client-App": z.literal("flutter-resident") }) },
+    responses: { 200: { description: "Resident balance", content: { "application/json": { schema: BalanceResponseSchema } } } },
   });
 
   registry.registerPath({
@@ -178,19 +137,11 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
         "X-Client-App": z.literal("flutter-resident"),
         "Idempotency-Key": z.string().optional(),
       }),
-      body: {
-        content: { "application/json": { schema: CreatePaymentBodySchema } },
-      },
+      body: { content: { "application/json": { schema: CreatePaymentBodySchema } } },
     },
     responses: {
-      201: {
-        description: "Payment created (PENDING)",
-        content: { "application/json": { schema: PaymentResponseSchema } },
-      },
-      409: {
-        description: "Duplicate reference number",
-        content: { "application/json": { schema: errorSchema } },
-      },
+      201: { description: "Payment created (PENDING)", content: { "application/json": { schema: PaymentResponseSchema } } },
+      409: { description: "Duplicate reference number", content: { "application/json": { schema: errorSchema } } },
     },
   });
 
@@ -200,20 +151,12 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     summary: "Admin approves a payment",
     security: [{ bearerAuth: [] }],
     request: {
-      headers: z.object({
-        "X-Client-App": z.literal("react-web"),
-      }),
+      headers: z.object({ "X-Client-App": z.literal("react-web") }),
       params: z.object({ id: z.string().uuid() }),
     },
     responses: {
-      200: {
-        description: "Payment approved with allocations",
-        content: { "application/json": { schema: ApprovePaymentResponseSchema } },
-      },
-      409: {
-        description: "Payment is not pending",
-        content: { "application/json": { schema: errorSchema } },
-      },
+      200: { description: "Payment approved with allocations", content: { "application/json": { schema: ApprovePaymentResponseSchema } } },
+      409: { description: "Payment is not pending", content: { "application/json": { schema: errorSchema } } },
     },
   });
 
@@ -223,17 +166,42 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     summary: "Admin rejects a payment",
     security: [{ bearerAuth: [] }],
     request: {
-      headers: z.object({
-        "X-Client-App": z.literal("react-web"),
-      }),
+      headers: z.object({ "X-Client-App": z.literal("react-web") }),
       params: z.object({ id: z.string().uuid() }),
+      body: { content: { "application/json": { schema: RejectPaymentBodySchema } } },
+    },
+    responses: { 200: { description: "Payment rejected" } },
+  });
+
+  // --- NEW: Cash payment ---
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/admin/payments/cash",
+    summary: "Admin records a cash payment",
+    security: [{ bearerAuth: [] }],
+    request: {
+      headers: z.object({ "X-Client-App": z.literal("react-web") }),
       body: {
-        content: { "application/json": { schema: RejectPaymentBodySchema } },
+        content: {
+          "application/json": {
+            schema: z.object({
+              userId: z.string().uuid(),
+              amount: z.string(),
+            }),
+          },
+        },
       },
     },
-    responses: {
-      200: { description: "Payment rejected" },
-    },
+    responses: { 201: { description: "Cash payment recorded" } },
+  });
+
+  // --- NEW: Admin lists payments ---
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/payments",
+    summary: "Admin lists payments",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of payments" } },
   });
 
   // ---------------------------------------------------------------- ANNOUNCEMENTS
@@ -244,16 +212,22 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       headers: z.object({ "X-Client-App": z.literal("react-web") }),
-      body: {
-        content: { "application/json": { schema: CreateAnnouncementBodySchema } },
-      },
+      body: { content: { "application/json": { schema: CreateAnnouncementBodySchema } } },
     },
-    responses: {
-      201: {
-        description: "Announcement published",
-        content: { "application/json": { schema: AnnouncementResponseSchema } },
-      },
+    responses: { 201: { description: "Announcement published", content: { "application/json": { schema: AnnouncementResponseSchema } } } },
+  });
+
+  // --- NEW: Announcement preview ---
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/announcements/preview",
+    summary: "Preview announcement AI translations (does not save)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      headers: z.object({ "X-Client-App": z.literal("react-web") }),
+      body: { content: { "application/json": { schema: CreateAnnouncementBodySchema } } },
     },
+    responses: { 200: { description: "AI preview of translations and summaries" } },
   });
 
   registry.registerPath({
@@ -261,19 +235,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/announcements",
     summary: "List announcements (trilingual)",
     security: [{ bearerAuth: [] }],
-    request: {
-      headers: z.object({
-        "Accept-Language": z.enum(["AM", "OM", "EN"]).optional(),
-      }),
-    },
-    responses: {
-      200: {
-        description: "List of announcements",
-        content: {
-          "application/json": { schema: z.array(AnnouncementResponseSchema) },
-        },
-      },
-    },
+    request: { headers: z.object({ "Accept-Language": z.enum(["AM", "OM", "EN"]).optional() }) },
+    responses: { 200: { description: "List of announcements", content: { "application/json": { schema: z.array(AnnouncementResponseSchema) } } } },
   });
 
   // ---------------------------------------------------------------- REPORTS
@@ -284,18 +247,9 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       headers: z.object({ "X-Client-App": z.literal("flutter-resident") }),
-      body: {
-        content: {
-          "multipart/form-data": { schema: CreateReportBodySchema },
-        },
-      },
+      body: { content: { "multipart/form-data": { schema: CreateReportBodySchema } } },
     },
-    responses: {
-      201: {
-        description: "Report created with AI triage",
-        content: { "application/json": { schema: ReportResponseSchema } },
-      },
-    },
+    responses: { 201: { description: "Report created with AI triage", content: { "application/json": { schema: ReportResponseSchema } } } },
   });
 
   registry.registerPath({
@@ -305,17 +259,45 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       headers: z.object({ "X-Client-App": z.literal("react-web") }),
-      query: z.object({
-        status: z.string().optional(),
-        category: z.string().optional(),
-      }),
+      query: z.object({ status: z.string().optional(), category: z.string().optional() }),
     },
-    responses: {
-      200: {
-        description: "List of reports",
-        content: { "application/json": { schema: z.array(ReportResponseSchema) } },
+    responses: { 200: { description: "List of reports", content: { "application/json": { schema: z.array(ReportResponseSchema) } } } },
+  });
+
+  // --- NEW: Get report thread ---
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/reports/{id}",
+    summary: "Admin gets a report with its reply thread",
+    security: [{ bearerAuth: [] }],
+    request: {
+      headers: z.object({ "X-Client-App": z.literal("react-web") }),
+      params: z.object({ id: z.string().uuid() }),
+    },
+    responses: { 200: { description: "Report with responses" } },
+  });
+
+  // --- NEW: Assign report ---
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/admin/reports/{id}/assign",
+    summary: "Admin assigns a report to a staff member",
+    security: [{ bearerAuth: [] }],
+    request: {
+      headers: z.object({ "X-Client-App": z.literal("react-web") }),
+      params: z.object({ id: z.string().uuid() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              assignedToId: z.string().uuid(),
+              priority: z.string().optional(),
+            }),
+          },
+        },
       },
     },
+    responses: { 200: { description: "Report assigned" } },
   });
 
   registry.registerPath({
@@ -326,16 +308,9 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     request: {
       headers: z.object({ "X-Client-App": z.literal("react-web") }),
       params: z.object({ id: z.string().uuid() }),
-      body: {
-        content: { "application/json": { schema: UpdateReportStatusBodySchema } },
-      },
+      body: { content: { "application/json": { schema: UpdateReportStatusBodySchema } } },
     },
-    responses: {
-      200: {
-        description: "Report updated",
-        content: { "application/json": { schema: ReportResponseSchema } },
-      },
-    },
+    responses: { 200: { description: "Report updated", content: { "application/json": { schema: ReportResponseSchema } } } },
   });
 
   // ---------------------------------------------------------------- SUPER ADMIN & CONDO
@@ -344,14 +319,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/super/condos",
     summary: "Super Admin creates a new condominium",
     security: [{ bearerAuth: [] }],
-    request: {
-      body: {
-        content: { "application/json": { schema: CreateCondoBodySchema } },
-      },
-    },
-    responses: {
-      201: { description: "Condo created with generated code" },
-    },
+    request: { body: { content: { "application/json": { schema: CreateCondoBodySchema } } } },
+    responses: { 201: { description: "Condo created with generated code" } },
   });
 
   registry.registerPath({
@@ -359,14 +328,16 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/admin/blocks",
     summary: "Admin creates a block",
     security: [{ bearerAuth: [] }],
-    request: {
-      body: {
-        content: { "application/json": { schema: CreateBlockBodySchema } },
-      },
-    },
-    responses: {
-      201: { description: "Block created" },
-    },
+    request: { body: { content: { "application/json": { schema: CreateBlockBodySchema } } } },
+    responses: { 201: { description: "Block created" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/blocks",
+    summary: "Admin lists blocks",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of blocks" } },
   });
 
   registry.registerPath({
@@ -374,14 +345,54 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/admin/units",
     summary: "Admin creates a unit",
     security: [{ bearerAuth: [] }],
+    request: { body: { content: { "application/json": { schema: CreateUnitBodySchema } } } },
+    responses: { 201: { description: "Unit created" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/units",
+    summary: "Admin lists units",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of units" } },
+  });
+
+  // --- NEW: Admin lists residents ---
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/residents",
+    summary: "Admin lists residents",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "List of residents" } },
+  });
+
+  // --- NEW: Reject resident ---
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/admin/residents/{id}/reject",
+    summary: "Admin rejects a resident registration",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Resident rejected" } },
+  });
+
+  // --- NEW: Send reminder ---
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/admin/residents/{id}/remind",
+    summary: "Admin sends a reminder notification to a resident",
+    security: [{ bearerAuth: [] }],
     request: {
+      params: z.object({ id: z.string().uuid() }),
       body: {
-        content: { "application/json": { schema: CreateUnitBodySchema } },
+        content: {
+          "application/json": {
+            schema: z.object({ message: z.string().min(1).max(500) }),
+          },
+        },
       },
     },
-    responses: {
-      201: { description: "Unit created" },
-    },
+    responses: { 200: { description: "Reminder sent" } },
   });
 
   // ---------------------------------------------------------------- EQUB
@@ -390,17 +401,18 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/equbs",
     summary: "Admin creates an Equb",
     security: [{ bearerAuth: [] }],
-    request: {
-      body: {
-        content: { "application/json": { schema: CreateEqubBodySchema } },
-      },
-    },
-    responses: {
-      201: {
-        description: "Equb created",
-        content: { "application/json": { schema: EqubResponseSchema } },
-      },
-    },
+    request: { body: { content: { "application/json": { schema: CreateEqubBodySchema } } } },
+    responses: { 201: { description: "Equb created", content: { "application/json": { schema: EqubResponseSchema } } } },
+  });
+
+  // --- NEW: Equb join path (canonical: join-requests) ---
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/equbs/{id}/join-requests",
+    summary: "Resident requests to join an Equb",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 201: { description: "Join request submitted" } },
   });
 
   registry.registerPath({
@@ -408,15 +420,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/admin/equbs/{id}/draw",
     summary: "Admin draws a random winner for the current round",
     security: [{ bearerAuth: [] }],
-    request: {
-      params: z.object({ id: z.string().uuid() }),
-    },
-    responses: {
-      200: {
-        description: "Winner drawn and disbursement created",
-        content: { "application/json": { schema: DrawWinnerResponseSchema } },
-      },
-    },
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Winner drawn and disbursement created", content: { "application/json": { schema: DrawWinnerResponseSchema } } } },
   });
 
   // ---------------------------------------------------------------- IDDIR
@@ -425,14 +430,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/iddirs",
     summary: "Admin creates an Iddir",
     security: [{ bearerAuth: [] }],
-    request: {
-      body: {
-        content: { "application/json": { schema: CreateIddirBodySchema } },
-      },
-    },
-    responses: {
-      201: { description: "Iddir created" },
-    },
+    request: { body: { content: { "application/json": { schema: CreateIddirBodySchema } } } },
+    responses: { 201: { description: "Iddir created" } },
   });
 
   registry.registerPath({
@@ -442,13 +441,19 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       params: z.object({ id: z.string().uuid() }),
-      body: {
-        content: { "application/json": { schema: CreateClaimBodySchema } },
-      },
+      body: { content: { "application/json": { schema: CreateClaimBodySchema } } },
     },
-    responses: {
-      201: { description: "Claim submitted" },
-    },
+    responses: { 201: { description: "Claim submitted" } },
+  });
+
+  // --- NEW: Admin lists Iddir claims ---
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/iddirs/{id}/claims",
+    summary: "Admin lists claims for an Iddir",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "List of claims" } },
   });
 
   registry.registerPath({
@@ -458,13 +463,9 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       params: z.object({ id: z.string().uuid(), claimId: z.string().uuid() }),
-      body: {
-        content: { "application/json": { schema: ApproveClaimBodySchema } },
-      },
+      body: { content: { "application/json": { schema: ApproveClaimBodySchema } } },
     },
-    responses: {
-      200: { description: "Claim approved" },
-    },
+    responses: { 200: { description: "Claim approved" } },
   });
 
   // ---------------------------------------------------------------- ROOMS & LOST/FOUND
@@ -473,14 +474,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/rooms",
     summary: "Resident lists a room for rent",
     security: [{ bearerAuth: [] }],
-    request: {
-      body: {
-        content: { "application/json": { schema: CreateRoomBodySchema } },
-      },
-    },
-    responses: {
-      201: { description: "Room listing created" },
-    },
+    request: { body: { content: { "application/json": { schema: CreateRoomBodySchema } } } },
+    responses: { 201: { description: "Room listing created" } },
   });
 
   registry.registerPath({
@@ -488,9 +483,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/rooms",
     summary: "List room listings",
     security: [{ bearerAuth: [] }],
-    responses: {
-      200: { description: "List of room listings" },
-    },
+    responses: { 200: { description: "List of room listings" } },
   });
 
   registry.registerPath({
@@ -500,13 +493,9 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       params: z.object({ id: z.string().uuid() }),
-      body: {
-        content: { "application/json": { schema: UpdateRoomStatusBodySchema } },
-      },
+      body: { content: { "application/json": { schema: UpdateRoomStatusBodySchema } } },
     },
-    responses: {
-      200: { description: "Room status updated" },
-    },
+    responses: { 200: { description: "Room status updated" } },
   });
 
   registry.registerPath({
@@ -514,14 +503,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/lost-found",
     summary: "Resident reports a lost/found item",
     security: [{ bearerAuth: [] }],
-    request: {
-      body: {
-        content: { "application/json": { schema: CreateLostFoundBodySchema } },
-      },
-    },
-    responses: {
-      201: { description: "Lost/found item created" },
-    },
+    request: { body: { content: { "application/json": { schema: CreateLostFoundBodySchema } } } },
+    responses: { 201: { description: "Lost/found item created" } },
   });
 
   registry.registerPath({
@@ -529,9 +512,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/lost-found",
     summary: "List lost/found items",
     security: [{ bearerAuth: [] }],
-    responses: {
-      200: { description: "List of lost/found items" },
-    },
+    responses: { 200: { description: "List of lost/found items" } },
   });
 
   registry.registerPath({
@@ -541,13 +522,9 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       params: z.object({ id: z.string().uuid() }),
-      body: {
-        content: { "application/json": { schema: UpdateLostFoundStatusBodySchema } },
-      },
+      body: { content: { "application/json": { schema: UpdateLostFoundStatusBodySchema } } },
     },
-    responses: {
-      200: { description: "Item status updated" },
-    },
+    responses: { 200: { description: "Item status updated" } },
   });
 
   // ---------------------------------------------------------------- PROMOTIONS
@@ -555,23 +532,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/v1/public/promotions",
     summary: "Business submits a promotion (public, no login)",
-    request: {
-      body: {
-        content: { "application/json": { schema: CreatePromotionBodySchema } },
-      },
-    },
-    responses: {
-      201: { description: "Promotion submitted for review" },
-    },
+    request: { body: { content: { "application/json": { schema: CreatePromotionBodySchema } } } },
+    responses: { 201: { description: "Promotion submitted for review" } },
   });
 
   registry.registerPath({
     method: "get",
     path: "/api/v1/public/promotions",
     summary: "List public promotions (no login)",
-    responses: {
-      200: { description: "List of approved promotions" },
-    },
+    responses: { 200: { description: "List of approved promotions" } },
   });
 
   registry.registerPath({
@@ -581,44 +550,8 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     security: [{ bearerAuth: [] }],
     request: {
       params: z.object({ id: z.string().uuid() }),
-      body: {
-        content: { "application/json": { schema: ReviewPromotionBodySchema } },
-      },
+      body: { content: { "application/json": { schema: ReviewPromotionBodySchema } } },
     },
-    responses: {
-      200: { description: "Promotion reviewed and published" },
-    },
-  });
-    
-  registry.registerPath({
-    method: "get", path: "/api/v1/admin/residents",
-    summary: "Admin lists residents", security: [{ bearerAuth: [] }],
-    responses: { 200: { description: "List of residents" } },
-  });
-  registry.registerPath({
-    method: "get", path: "/api/v1/admin/payments",
-    summary: "Admin lists payments", security: [{ bearerAuth: [] }],
-    responses: { 200: { description: "List of payments" } },
-  });
-  registry.registerPath({
-    method: "get", path: "/api/v1/admin/blocks",
-    summary: "Admin lists blocks", security: [{ bearerAuth: [] }],
-    responses: { 200: { description: "List of blocks" } },
-  });
-  registry.registerPath({
-    method: "get", path: "/api/v1/admin/units",
-    summary: "Admin lists units", security: [{ bearerAuth: [] }],
-    responses: { 200: { description: "List of units" } },
-  });
-  registry.registerPath({
-    method: "get", path: "/api/v1/admin/iddirs/{id}/claims",
-    summary: "Admin lists claims for an Iddir", security: [{ bearerAuth: [] }],
-    parameters: [{ schema: { type: "string", format: "uuid" }, required: true, name: "id", in: "path" }],
-    responses: { 200: { description: "List of claims" } },
-  });
-  registry.registerPath({
-    method: "post", path: "/api/v1/admin/payments/cash",
-    summary: "Admin records a cash payment", security: [{ bearerAuth: [] }],
-    responses: { 201: { description: "Cash payment recorded" } },
+    responses: { 200: { description: "Promotion reviewed and published" } },
   });
 }

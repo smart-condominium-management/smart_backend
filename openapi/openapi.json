@@ -842,6 +842,10 @@
                       "BANK_TRANSFER",
                       "OTHER"
                     ]
+                  },
+                  "receiptUrl": {
+                    "type": "string",
+                    "format": "uri"
                   }
                 },
                 "required": [
@@ -1174,6 +1178,71 @@
         }
       }
     },
+    "/api/v1/admin/payments/cash": {
+      "post": {
+        "summary": "Admin records a cash payment",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "amount": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "userId",
+                  "amount"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cash payment recorded"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/payments": {
+      "get": {
+        "summary": "Admin lists payments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of payments"
+          }
+        }
+      }
+    },
     "/api/v1/announcements": {
       "post": {
         "summary": "Admin publishes an announcement (AI translation)",
@@ -1482,6 +1551,89 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/announcements/preview": {
+      "post": {
+        "summary": "Preview announcement AI translations (does not save)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "SHOP_ALERT",
+                      "EMERGENCY",
+                      "EVENT",
+                      "MOURNING",
+                      "CELEBRATION"
+                    ]
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5000
+                  },
+                  "isPinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "type",
+                  "originalLang",
+                  "title",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI preview of translations and summaries"
           }
         }
       }
@@ -1848,6 +2000,41 @@
       }
     },
     "/api/v1/admin/reports/{id}": {
+      "get": {
+        "summary": "Admin gets a report with its reply thread",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report with responses"
+          }
+        }
+      },
       "patch": {
         "summary": "Admin updates report status",
         "security": [
@@ -1896,6 +2083,19 @@
                   "resolutionNotes": {
                     "type": "string",
                     "maxLength": 1000
+                  },
+                  "assignedToId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "LOW",
+                      "MEDIUM",
+                      "HIGH",
+                      "URGENT"
+                    ]
                   }
                 },
                 "required": [
@@ -2034,6 +2234,64 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reports/{id}/assign": {
+      "post": {
+        "summary": "Admin assigns a report to a staff member",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "react-web"
+              ]
+            },
+            "required": true,
+            "name": "X-Client-App",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignedToId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "priority": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "assignedToId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report assigned"
           }
         }
       }
@@ -2219,6 +2477,92 @@
         }
       }
     },
+    "/api/v1/admin/residents": {
+      "get": {
+        "summary": "Admin lists residents",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of residents"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/residents/{id}/reject": {
+      "post": {
+        "summary": "Admin rejects a resident registration",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resident rejected"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/residents/{id}/remind": {
+      "post": {
+        "summary": "Admin sends a reminder notification to a resident",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "message"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reminder sent"
+          }
+        }
+      }
+    },
     "/api/v1/equbs": {
       "post": {
         "summary": "Admin creates an Equb",
@@ -2327,6 +2671,32 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/equbs/{id}/join-requests": {
+      "post": {
+        "summary": "Resident requests to join an Equb",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Join request submitted"
           }
         }
       }
@@ -2494,6 +2864,32 @@
         "responses": {
           "201": {
             "description": "Claim submitted"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/iddirs/{id}/claims": {
+      "get": {
+        "summary": "Admin lists claims for an Iddir",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of claims"
           }
         }
       }
@@ -2985,77 +3381,6 @@
         "responses": {
           "200": {
             "description": "Promotion reviewed and published"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/residents": {
-      "get": {
-        "summary": "Admin lists residents",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of residents"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/payments": {
-      "get": {
-        "summary": "Admin lists payments",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of payments"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/iddirs/{id}/claims": {
-      "get": {
-        "summary": "Admin lists claims for an Iddir",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of claims"
-          }
-        }
-      }
-    },
-    "/api/v1/admin/payments/cash": {
-      "post": {
-        "summary": "Admin records a cash payment",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Cash payment recorded"
           }
         }
       }

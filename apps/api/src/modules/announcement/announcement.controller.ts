@@ -31,3 +31,7 @@ export const list = async (req: Request, res: Response, next: NextFunction) => {
     next(err);
   }
 };
+export const preview = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await announcementService.previewAnnouncement(req.body)); }
+  catch (err) { next(err); }
+};

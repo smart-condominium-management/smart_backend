@@ -90,6 +90,23 @@ export async function listCondoReports(condoId: string, status?: ReportStatus, c
   });
 }
 
+// ---------------------------------------------------------------- admin: get report by id
+
+export async function getReportById(reportId: string, condoId: string) {
+  const report = await prisma.report.findFirst({
+    where: { id: reportId, condoId, deletedAt: null },
+    include: {
+      reporter: { select: { fullName: true, phoneNumber: true } },
+      responses: {
+        include: { author: { select: { fullName: true, roles: true } } },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+  if (!report) throw new AppError(ErrorCode.NOT_FOUND, 404, "Report not found");
+  return report;
+}
+
 // ---------------------------------------------------------------- admin: update status
 
 export async function updateReportStatus(
@@ -112,7 +129,8 @@ export async function updateReportStatus(
     data: {
       status: body.status,
       resolutionNotes: body.resolutionNotes ?? report.resolutionNotes,
-      assignedToId: adminId,
+      assignedToId: body.assignedToId ?? adminId,
+      ...(body.priority ? { priority: body.priority as any } : {}),
       resolvedAt: body.status === "RESOLVED" ? new Date() : report.resolvedAt,
     },
   });
@@ -137,4 +155,20 @@ export async function updateReportStatus(
   });
 
   return updated;
+}
+
+// ---------------------------------------------------------------- admin: assign
+
+export async function assignReport(adminId: string, condoId: string, reportId: string, assignedToId: string, priority?: string) {
+  const report = await prisma.report.findFirst({ where: { id: reportId, condoId, deletedAt: null } });
+  if (!report) throw new AppError(ErrorCode.NOT_FOUND, 404, "Report not found");
+
+  return prisma.report.update({
+    where: { id: reportId },
+    data: {
+      assignedToId,
+      ...(priority ? { priority: priority as any } : {}),
+      status: "ASSIGNED",
+    },
+  });
 }

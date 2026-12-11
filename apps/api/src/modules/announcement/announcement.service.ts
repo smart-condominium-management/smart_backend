@@ -145,3 +145,22 @@ export async function listAnnouncements(condoId: string, requestedLang: string) 
 
   return announcements.map((ann) => formatAnnouncementResponse(ann, requestedLang));
 }
+export async function previewAnnouncement(body: CreateAnnouncementBody) {
+  // Call AI without saving
+  const aiResult = await translateAndSummarize(body.title, body.body, body.originalLang);
+  
+  return {
+    preview: true,
+    originalLang: body.originalLang,
+    titleAm: aiResult.titleAm,
+    titleOm: aiResult.titleOm,
+    titleEn: aiResult.titleEn,
+    bodyAm: aiResult.bodyAm,
+    bodyOm: aiResult.bodyOm,
+    bodyEn: aiResult.bodyEn,
+    summaryAm: aiResult.summaryAm,
+    summaryOm: aiResult.summaryOm,
+    summaryEn: aiResult.summaryEn,
+    aiStatus: aiResult.aiStatus,
+  };
+}

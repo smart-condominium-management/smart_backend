@@ -23,3 +23,11 @@ announcementRouter.get(
   tenantScope,
   announcementController.list
 );
+announcementRouter.post(
+  "/preview",
+  requireAuth,
+  requireRoles("CONDO_ADMIN", "SUPER_ADMIN"),
+  tenantScope,
+  validate(CreateAnnouncementBodySchema),
+  announcementController.preview
+);

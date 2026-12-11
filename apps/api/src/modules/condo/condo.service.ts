@@ -94,3 +94,18 @@ export async function rejectResident(condoId: string, userId: string) {
   if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
   return prisma.user.update({ where: { id: userId }, data: { status: "SUSPENDED" } });
 }
+export async function sendReminder(adminId: string, condoId: string, userId: string, message: string) {
+  const user = await prisma.user.findFirst({ where: { id: userId, condoId } });
+  if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
+
+  const notification = await prisma.notification.create({
+    data: {
+      userId,
+      condoId,
+      type: "PAYMENT_CREATED", // Reuse existing enum for prototype
+      payload: { message, from: adminId, sentAt: new Date().toISOString() },
+    },
+  });
+
+  return { message: "Reminder sent", notificationId: notification.id };
+}

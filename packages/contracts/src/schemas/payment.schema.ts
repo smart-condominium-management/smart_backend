@@ -30,6 +30,7 @@ export const CreatePaymentBodySchema = z.object({
   referenceNumber: z.string().min(6).max(40),
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a valid monetary string (e.g. '1500.00')"),
   method: z.nativeEnum(PaymentMethod),
+    receiptUrl: z.string().url().optional(),
 });
 export type CreatePaymentBody = z.infer<typeof CreatePaymentBodySchema>; // <-- ADD THIS
 

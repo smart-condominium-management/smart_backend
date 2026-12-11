@@ -33,6 +33,8 @@ export const ReportResponseSchema = z.object({
 export const UpdateReportStatusBodySchema = z.object({
   status: z.nativeEnum(ReportStatus),
   resolutionNotes: z.string().max(1000).optional(),
+  assignedToId: z.string().uuid().optional(),
+  priority: z.nativeEnum(ReportPriority).optional(),
 });
 
 export type UpdateReportStatusBody = z.infer<typeof UpdateReportStatusBodySchema>;

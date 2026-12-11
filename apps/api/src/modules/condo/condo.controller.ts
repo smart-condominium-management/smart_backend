@@ -57,3 +57,7 @@ export const rejectResident = async (req: Request, res: Response, next: NextFunc
   try { res.status(200).json(await condoService.rejectResident(req.scope!.condoId, req.params.id)); }
   catch (err) { next(err); }
 };
+export const sendReminder = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await condoService.sendReminder(req.user!.id, req.scope!.condoId, req.params.id, req.body.message)); }
+  catch (err) { next(err); }
+};
