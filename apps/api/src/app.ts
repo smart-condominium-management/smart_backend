@@ -13,6 +13,11 @@ import { residentReportRouter, adminReportRouter } from "./modules/report/report
 import dashboardRouter from "./modules/dashboard/dashboard.routes";
 import { superAdminRouter } from "./modules/super/super.routes";
 import { adminPropertyRouter } from "./modules/condo/condo.routes";
+import roomRouter from "./modules/room/room.routes";
+import lostFoundRouter from "./modules/lostfound/lostfound.routes";
+import { publicPromotionRouter, adminPromotionRouter, superPromotionRouter } from "./modules/promotion/promotion.routes";
+import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
+import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 
 export function createApp() {
   const app = express();
@@ -26,20 +31,29 @@ export function createApp() {
     res.json({ status: "ok", service: "smart-condo-api", time: new Date().toISOString() });
   });
 
-  // ---- Feature routers ----
+  // ---- All feature routers ----
   app.use(`${env.API_BASE_PATH}/auth`, authRouter);
   app.use(`${env.API_BASE_PATH}/admin/residents`, residentRouter);
   app.use(`${env.API_BASE_PATH}/admin`, adminFinanceRouter);
   app.use(`${env.API_BASE_PATH}/admin`, adminReportRouter);
   app.use(`${env.API_BASE_PATH}/admin`, adminPropertyRouter);
   app.use(`${env.API_BASE_PATH}/admin/dashboard`, dashboardRouter);
+  app.use(`${env.API_BASE_PATH}/admin/equbs`, adminEqubRouter);
+  app.use(`${env.API_BASE_PATH}/admin/iddirs`, adminIddirRouter);
+  app.use(`${env.API_BASE_PATH}/admin/promotions`, adminPromotionRouter);
 
   app.use(env.API_BASE_PATH, residentFinanceRouter);
   app.use(env.API_BASE_PATH, residentReportRouter);
 
   app.use(`${env.API_BASE_PATH}/announcements`, announcementRouter);
   app.use(`${env.API_BASE_PATH}/files`, filesRouter);
+  app.use(`${env.API_BASE_PATH}/equbs`, equbRouter);
+  app.use(`${env.API_BASE_PATH}/iddirs`, iddirRouter);
+  app.use(`${env.API_BASE_PATH}/rooms`, roomRouter);
+  app.use(`${env.API_BASE_PATH}/lost-found`, lostFoundRouter);
+  app.use(`${env.API_BASE_PATH}/public/promotions`, publicPromotionRouter);
   app.use(`${env.API_BASE_PATH}/super`, superAdminRouter);
+  app.use(`${env.API_BASE_PATH}/super/promotions`, superPromotionRouter);
 
   // Error handling — MUST be last
   app.use(notFoundHandler);
