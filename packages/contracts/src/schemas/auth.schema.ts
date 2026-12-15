@@ -5,7 +5,11 @@ import { Role, UserStatus, Language } from "../enums";
 
 export const PhoneSchema = z
   .string()
-  .regex(/^\+251[97]\d{8}$/, "Phone must be E.164 (+2519XXXXXXXX or +2517XXXXXXXX)");
+  .regex(
+    /^(\+251[97]\d{8}|0[97]\d{8})$/,
+    "Phone must be +2519XXXXXXXX, +2517XXXXXXXX, 09XXXXXXXX, or 07XXXXXXXX"
+  )
+  .transform((val) => (val.startsWith("0") ? `+251${val.slice(1)}` : val));
 
 export const PasswordSchema = z
   .string()
