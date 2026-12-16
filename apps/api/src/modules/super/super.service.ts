@@ -6,6 +6,47 @@ import type { Request } from "express";
 
 const prisma = new PrismaClient();
 
+// ---------------------------------------------------------------- Condos
+export async function createCondo(superAdminId: string, body: {
+  name: string;
+  city?: string;
+  subCity?: string;
+  woreda?: string;
+  kebele?: string;
+  address: string;
+  gpsCoordinates?: { lat: number; lng: number };
+  treasury?: { bankName: string; accountNumber: string; accountName: string };
+}) {
+  // Generate a unique 3-letter + 4-digit code like CND-4KI-4821
+  const prefix = body.name.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, "X");
+  let code = "";
+  let isUnique = false;
+  for (let i = 0; i < 10; i++) {
+    const random = Math.floor(1000 + Math.random() * 9000);
+    code = `CND-${prefix}-${random}`;
+    const existing = await prisma.condo.findUnique({ where: { code } });
+    if (!existing) { isUnique = true; break; }
+  }
+  if (!isUnique) throw new AppError(ErrorCode.INTERNAL_ERROR, 500, "Could not generate unique condo code");
+
+  return prisma.condo.create({
+    data: {
+      code,
+      name: body.name,
+      city: body.city ?? "Addis Ababa",
+      subCity: body.subCity,
+      woreda: body.woreda,
+      kebele: body.kebele,
+      address: body.address,
+      gpsCoordinates: body.gpsCoordinates ?? undefined,
+      treasuryBankName: body.treasury?.bankName,
+      treasuryAccountNumber: body.treasury?.accountNumber,
+      treasuryAccountName: body.treasury?.accountName,
+      createdById: superAdminId,
+    },
+  });
+}
+
 export async function listCondos(req: Request) {
   const p = getPagination(req);
   const where = { deletedAt: null };
@@ -34,6 +75,7 @@ export async function assignCondoAdmin(condoId: string, phoneNumber: string, ful
   return user;
 }
 
+// ---------------------------------------------------------------- Promotions
 export async function listPromotions(req: Request, status?: PromotionStatus) {
   const p = getPagination(req);
   const where = status ? { status } : {};
@@ -50,6 +92,7 @@ export async function markPromotionPaid(promotionId: string) {
   return prisma.promotion.update({ where: { id: promotionId }, data: { paymentStatus: "PAID" } });
 }
 
+// ---------------------------------------------------------------- Stats
 export async function getRevenue() {
   const payments = await prisma.payment.aggregate({ where: { status: "APPROVED" }, _sum: { amount: true }, _count: true });
   return { totalRevenue: payments._sum.amount?.toString() ?? "0.00", totalPayments: payments._count };

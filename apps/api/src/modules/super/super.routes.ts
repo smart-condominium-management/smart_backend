@@ -5,6 +5,7 @@ import { requireAuth, requireRoles } from "../../middleware/auth";
 export const superAdminRouter = Router();
 superAdminRouter.use(requireAuth, requireRoles("SUPER_ADMIN"));
 
+superAdminRouter.post("/condos", superController.createCondo);
 superAdminRouter.get("/condos", superController.listCondos);
 superAdminRouter.get("/condos/:id", superController.getCondo);
 superAdminRouter.post("/condos/:id/admin", superController.assignAdmin);
