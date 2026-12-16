@@ -78,7 +78,7 @@ async function main() {
   });
   console.log("  ✅ Condos: Ayat + Summit");
 
-  // ---------------------------------------------------------------- Condo Admins
+  // ----------------------Condo Admins
   const ayatAdmin = await findOrCreateUser("+251911000010", {
     fullName: "Ayat Admin",
     phoneNumber: "+251911000010",
