@@ -48,7 +48,7 @@
                   },
                   "phoneNumber": {
                     "type": "string",
-                    "pattern": "^\\+251[97]\\d{8}$"
+                    "pattern": "^(\\+251[97]\\d{8}|0[97]\\d{8})$"
                   },
                   "password": {
                     "type": "string",
@@ -202,7 +202,7 @@
                 "properties": {
                   "phoneNumber": {
                     "type": "string",
-                    "pattern": "^\\+251[97]\\d{8}$"
+                    "pattern": "^(\\+251[97]\\d{8}|0[97]\\d{8})$"
                   },
                   "password": {
                     "type": "string",

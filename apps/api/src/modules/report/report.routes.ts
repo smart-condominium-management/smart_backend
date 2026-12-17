@@ -7,6 +7,16 @@ import {
   CreateReportBodySchema,
   UpdateReportStatusBodySchema,
 } from "@smart-condo/contracts";
+import { z } from "zod";
+
+// Wrap the report creation schema so lowercase originalLang works.
+// Flutter sometimes sends "en" instead of "EN".
+const CreateReportBodyWithLangFix = z.preprocess((data: any) => {
+  if (data && typeof data === "object" && typeof data.originalLang === "string") {
+    data.originalLang = data.originalLang.toUpperCase();
+  }
+  return data;
+}, CreateReportBodySchema);
 
 // ---------------------------------------------------------------- Resident routes
 export const residentReportRouter = Router();
@@ -19,8 +29,8 @@ residentReportRouter.get("/reports/me", ...residentAuth, reportController.listMi
 residentReportRouter.post(
   "/reports",
   ...residentAuth,
-  uploadSingle,  // runs Multer BEFORE validate
-  validate(CreateReportBodySchema),
+  uploadSingle,  // Multer runs first
+  validate(CreateReportBodyWithLangFix),
   reportController.create
 );
 
@@ -30,13 +40,8 @@ export const adminReportRouter = Router();
 const adminAuth = [requireAuth, requireRoles("CONDO_ADMIN", "SUPER_ADMIN"), requireClientApp("react-web"), tenantScope];
 
 adminReportRouter.get("/reports", ...adminAuth, reportController.listCondo);
-
-// --- NEW: Get a single report with its reply thread ---
 adminReportRouter.get("/reports/:id", ...adminAuth, reportController.getById);
-
-// --- NEW: Assign report to a staff member and/or change priority ---
 adminReportRouter.post("/reports/:id/assign", ...adminAuth, reportController.assign);
-
 adminReportRouter.patch(
   "/reports/:id",
   ...adminAuth,

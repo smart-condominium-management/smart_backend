@@ -28,11 +28,15 @@ export const BalanceResponseSchema = z.object({
 // ---------------------------------------------------------------- Resident: Create Payment
 export const CreatePaymentBodySchema = z.object({
   referenceNumber: z.string().min(6).max(40),
-  amount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a valid monetary string (e.g. '1500.00')"),
+  // Coerce numeric amount to string with 2 decimals; validate as money string
+  amount: z.preprocess(
+    (v) => (typeof v === "number" ? v.toFixed(2) : v),
+    z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a valid monetary string (e.g. '1500.00')")
+  ),
   method: z.nativeEnum(PaymentMethod),
-    receiptUrl: z.string().url().optional(),
+  receiptUrl: z.string().url().optional(),
 });
-export type CreatePaymentBody = z.infer<typeof CreatePaymentBodySchema>; // <-- ADD THIS
+export type CreatePaymentBody = z.infer<typeof CreatePaymentBodySchema>;
 
 export const PaymentResponseSchema = z.object({
   id: z.string().uuid(),
@@ -59,4 +63,4 @@ export const ApprovePaymentResponseSchema = PaymentResponseSchema.extend({
 export const RejectPaymentBodySchema = z.object({
   reason: z.string().min(1).max(200),
 });
-export type RejectPaymentBody = z.infer<typeof RejectPaymentBodySchema>; // <-- ADD THIS
+export type RejectPaymentBody = z.infer<typeof RejectPaymentBodySchema>;
