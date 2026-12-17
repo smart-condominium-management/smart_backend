@@ -6,6 +6,7 @@ export const CreateReportBodySchema = z.object({
   title: z.string().min(2).max(120),
   description: z.string().min(5).max(2000),
   originalLang: z.nativeEnum(Language),
+  unitId: z.string().uuid().optional(),
 });
 
 export type CreateReportBody = z.infer<typeof CreateReportBodySchema>;

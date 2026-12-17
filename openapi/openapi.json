@@ -1801,6 +1801,10 @@
                       "EN"
                     ]
                   },
+                  "unitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
                   "file": {
                     "type": "string",
                     "description": "Optional photo of the issue",
