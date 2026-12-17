@@ -1,5 +1,6 @@
 import { PrismaClient, Role, UserStatus, Language, CondoStatus } from "@prisma/client";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 
 const prisma = new PrismaClient();
 const SALT = 10;
@@ -8,6 +9,18 @@ async function findOrCreateUser(phoneNumber: string, data: Parameters<typeof pri
   const existing = await prisma.user.findFirst({ where: { phoneNumber } });
   if (existing) return existing;
   return prisma.user.create({ data });
+}
+
+// UUID v4-shaped deterministic ID (idempotent across seed runs)
+function deterministicUuid(name: string): string {
+  const hash = crypto.createHash("sha256").update(name).digest("hex");
+  const p1 = hash.slice(0, 8);
+  const p2 = hash.slice(8, 12);
+  const p3 = "4" + hash.slice(13, 16);
+  const v = ((parseInt(hash.slice(16, 18), 16) & 0x3f) | 0x80).toString(16).padStart(2, "0");
+  const p4 = v + hash.slice(18, 20);
+  const p5 = hash.slice(20, 32);
+  return `${p1}-${p2}-${p3}-${p4}-${p5}`;
 }
 
 async function main() {
@@ -78,7 +91,7 @@ async function main() {
   });
   console.log("  ✅ Condos: Ayat + Summit");
 
-  // ----------------------Condo Admins
+  // ---------------------------------------------------------------- Condo Admins
   const ayatAdmin = await findOrCreateUser("+251911000010", {
     fullName: "Ayat Admin",
     phoneNumber: "+251911000010",
@@ -108,7 +121,6 @@ async function main() {
     update: {},
     create: { condoId: ayat.id, name: "Block A", floors: 5 },
   });
-
   const ayatBlockB = await prisma.block.upsert({
     where: { condoId_name: { condoId: ayat.id, name: "Block B" } },
     update: {},
@@ -120,19 +132,16 @@ async function main() {
     update: {},
     create: { condoId: ayat.id, blockId: ayatBlockA.id, floorNo: 1, unitNo: "101" },
   });
-
   const ayatUnit102 = await prisma.unit.upsert({
     where: { blockId_unitNo: { blockId: ayatBlockA.id, unitNo: "102" } },
     update: {},
     create: { condoId: ayat.id, blockId: ayatBlockA.id, floorNo: 1, unitNo: "102" },
   });
-
   const ayatUnit103 = await prisma.unit.upsert({
     where: { blockId_unitNo: { blockId: ayatBlockA.id, unitNo: "103" } },
     update: {},
     create: { condoId: ayat.id, blockId: ayatBlockA.id, floorNo: 1, unitNo: "103" },
   });
-
   const ayatUnit201 = await prisma.unit.upsert({
     where: { blockId_unitNo: { blockId: ayatBlockB.id, unitNo: "201" } },
     update: {},
@@ -144,13 +153,12 @@ async function main() {
     update: {},
     create: { condoId: summit.id, name: "Block A", floors: 3 },
   });
-
   const summitUnit101 = await prisma.unit.upsert({
     where: { blockId_unitNo: { blockId: summitBlockA.id, unitNo: "101" } },
     update: {},
     create: { condoId: summit.id, blockId: summitBlockA.id, floorNo: 1, unitNo: "101" },
   });
-  console.log("  ✅ Blocks and Units (Ayat: 2 blocks, 4 units; Summit: 1 block, 1 unit)");
+  console.log("  ✅ Blocks and Units");
 
   // ---------------------------------------------------------------- Residents
   const ayatResident1 = await findOrCreateUser("+251911000101", {
@@ -218,7 +226,7 @@ async function main() {
     verifiedAt: new Date(),
     verifiedById: summitAdmin.id,
   });
-  console.log("  ✅ Residents (Ayat: 2 active, 2 pending; Summit: 1 active)");
+  console.log("  ✅ Residents");
 
   // ---------------------------------------------------------------- Open charges
   await prisma.charge.createMany({
@@ -230,7 +238,7 @@ async function main() {
     ],
     skipDuplicates: true,
   });
-  console.log("  ✅ Charges (4 open charges)");
+  console.log("  ✅ Charges");
 
   // ---------------------------------------------------------------- Pending payments
   const paymentSeeds = [
@@ -238,7 +246,6 @@ async function main() {
     { userId: ayatResident4.id, condoId: ayat.id, reference: "FT26330ABC99", amount: "500.00", method: "TELEBIRR" as const },
     { userId: summitResident1.id, condoId: summit.id, reference: "FT26330SUM01", amount: "500.00", method: "CBE" as const },
   ];
-
   for (const p of paymentSeeds) {
     const existing = await prisma.payment.findFirst({ where: { referenceNumber: p.reference } });
     if (!existing) {
@@ -255,14 +262,15 @@ async function main() {
       });
     }
   }
-  console.log("  ✅ Pending payments (3: 2 Ayat, 1 Summit)");
+  console.log("  ✅ Pending payments");
 
-  // ---------------------------------------------------------------- Iddir + open claim
+  // ---------------------------------------------------------------- Iddir (deterministic UUID)
+  const IDDIR_ID = deterministicUuid("smart-condo-iddir-ayat-v1");
   const iddir = await prisma.iddir.upsert({
-    where: { id: "seed-iddir-ayat" },
+    where: { id: IDDIR_ID },
     update: {},
     create: {
-      id: "seed-iddir-ayat",
+      id: IDDIR_ID,
       condoId: ayat.id,
       createdById: ayatAdmin.id,
       leaderId: ayatAdmin.id,
@@ -273,7 +281,6 @@ async function main() {
     },
   });
 
-  // Ayat residents join the Iddir (approved)
   await prisma.iddirMember.createMany({
     data: [
       { condoId: ayat.id, iddirId: iddir.id, userId: ayatResident1.id, status: "APPROVED", joinedAt: new Date(), decidedById: ayatAdmin.id, decidedAt: new Date() },
@@ -282,7 +289,6 @@ async function main() {
     skipDuplicates: true,
   });
 
-  // One pending claim
   const claim = await prisma.iddirClaim.findFirst({ where: { iddirId: iddir.id, reason: "Funeral support" } });
   if (!claim) {
     await prisma.iddirClaim.create({
@@ -298,14 +304,15 @@ async function main() {
       },
     });
   }
-  console.log("  ✅ Iddir with 2 members + 1 pending claim");
+  console.log("  ✅ Iddir + pending claim");
 
-  // ---------------------------------------------------------------- Equb (OPEN)
+  // ---------------------------------------------------------------- Equb (deterministic UUID)
+  const EQUB_ID = deterministicUuid("smart-condo-equb-ayat-v1");
   const equb = await prisma.equb.upsert({
-    where: { id: "seed-equb-ayat" },
+    where: { id: EQUB_ID },
     update: {},
     create: {
-      id: "seed-equb-ayat",
+      id: EQUB_ID,
       condoId: ayat.id,
       createdById: ayatAdmin.id,
       nameEn: "Ayat Monthly Savings",
@@ -319,7 +326,6 @@ async function main() {
     },
   });
 
-  // 2 members already joined
   await prisma.equbMember.createMany({
     data: [
       { condoId: ayat.id, equbId: equb.id, userId: ayatResident1.id, status: "APPROVED", joinedAt: new Date(), decidedById: ayatAdmin.id, decidedAt: new Date() },
@@ -330,8 +336,8 @@ async function main() {
   console.log("  ✅ Equb (OPEN, 2/6 members)");
 
   // ---------------------------------------------------------------- Maintenance reports
-  const report1 = await prisma.report.findFirst({ where: { condoId: ayat.id, title: "Leaking pipe under sink" } });
-  if (!report1) {
+  const r1 = await prisma.report.findFirst({ where: { condoId: ayat.id, title: "Leaking pipe under sink" } });
+  if (!r1) {
     await prisma.report.create({
       data: {
         condoId: ayat.id,
@@ -350,8 +356,8 @@ async function main() {
       },
     });
   }
-  const report2 = await prisma.report.findFirst({ where: { condoId: ayat.id, title: "Elevator stuck on floor 2" } });
-  if (!report2) {
+  const r2 = await prisma.report.findFirst({ where: { condoId: ayat.id, title: "Elevator stuck on floor 2" } });
+  if (!r2) {
     await prisma.report.create({
       data: {
         condoId: ayat.id,
@@ -370,12 +376,13 @@ async function main() {
       },
     });
   }
-  console.log("  ✅ Maintenance reports (2 open)");
+  console.log("  ✅ Reports");
 
-  // ---------------------------------------------------------------- Announcements
-  const ann1 = await prisma.announcement.findFirst({ where: { condoId: ayat.id, titleEn: "Water cut-off on Friday" } });
-  if (!ann1) {
-    await prisma.announcement.create({
+  // ---------------------------------------------------------------- Announcement (Friday in all 3 languages)
+  const annExisting = await prisma.announcement.findFirst({ where: { condoId: ayat.id, titleEn: "Water cut-off on Friday" } });
+  let annId = annExisting?.id;
+  if (!annExisting) {
+    const ann = await prisma.announcement.create({
       data: {
         condoId: ayat.id,
         authorId: ayatAdmin.id,
@@ -385,18 +392,19 @@ async function main() {
         titleAm: "የውሃ መቆራረጥ",
         titleOm: "Bishaan cufamu",
         titleEn: "Water cut-off on Friday",
-        bodyAm: "እሮብ ከጠዋቱ 8:00 እስከ 14:00 ውሃ ይቆራረጣል።",
+        bodyAm: "ዓርብ ከጠዋቱ 8:00 እስከ 14:00 ውሃ ይቆራረጣል።",
         bodyOm: "Bishaan guyyaa Jimaataa sa'aatii 8:00 hanga 14:00tti cufama.",
         bodyEn: "Water will be cut off on Friday from 8:00 to 14:00.",
-        summaryAm: ["ውሃ ይቆራረጣል", "8:00 እስከ 14:00", "እሮብ"],
+        summaryAm: ["ውሃ ይቆራረጣል", "8:00 እስከ 14:00", "ዓርብ"],
         summaryOm: ["Bishaan cufama", "8:00-14:00", "Jimaata"],
         summaryEn: ["Water cut", "8:00-14:00", "Friday"],
         aiStatus: "OK",
         publishedAt: new Date(),
       },
     });
+    annId = ann.id;
   }
-  console.log("  ✅ Announcement (pinned, trilingual)");
+  console.log("  ✅ Announcement (Friday in AM/OM/EN)");
 
   // ---------------------------------------------------------------- Rooms & Lost/Found
   const room = await prisma.roomListing.findFirst({ where: { condoId: ayat.id, titleEn: "Two bedroom near Block A" } });
@@ -434,9 +442,9 @@ async function main() {
       },
     });
   }
-  console.log("  ✅ Room listing + Lost/found item");
+  console.log("  ✅ Room + Lost/found");
 
-  // ---------------------------------------------------------------- Promotions (public, review, approved)
+  // ---------------------------------------------------------------- Promotions
   const promoPending = await prisma.promotion.findFirst({ where: { businessName: "Bole Coffee House" } });
   if (!promoPending) {
     await prisma.promotion.create({
@@ -457,7 +465,6 @@ async function main() {
       },
     });
   }
-
   const promoApproved = await prisma.promotion.findFirst({ where: { businessName: "Ayat Supermarket" } });
   if (!promoApproved) {
     await prisma.promotion.create({
@@ -481,10 +488,9 @@ async function main() {
       },
     });
   }
-  console.log("  ✅ Promotions (1 pending review, 1 approved)");
+  console.log("  ✅ Promotions");
 
-  // ---------------------------------------------------------------- Notifications (for residents)
-  // For Ayat Resident One — since payment is pending
+  // ---------------------------------------------------------------- Notification
   const notif1 = await prisma.notification.findFirst({ where: { userId: ayatResident1.id, type: "PAYMENT_CREATED" } });
   if (!notif1) {
     await prisma.notification.create({
@@ -496,34 +502,25 @@ async function main() {
       },
     });
   }
-  console.log("  ✅ Notification for resident");
+  console.log("  ✅ Notification");
 
-  // ---------------------------------------------------------------- Audit log entries (for super dashboard)
+  // ---------------------------------------------------------------- Audit logs (real entity IDs)
   const auditSeeds = [
-    { condoId: ayat.id, actorId: ayatAdmin.id, action: "PAYMENT_APPROVED", entityType: "Payment", entityId: "seed-payment-1" },
     { condoId: ayat.id, actorId: ayatAdmin.id, action: "RESIDENT_VERIFIED", entityType: "User", entityId: ayatResident1.id },
-    { condoId: ayat.id, actorId: ayatAdmin.id, action: "ANNOUNCEMENT_PUBLISHED", entityType: "Announcement", entityId: "seed-ann-1" },
+    { condoId: ayat.id, actorId: ayatAdmin.id, action: "ANNOUNCEMENT_PUBLISHED", entityType: "Announcement", entityId: annId! },
     { condoId: summit.id, actorId: summitAdmin.id, action: "RESIDENT_VERIFIED", entityType: "User", entityId: summitResident1.id },
   ];
-
   for (const log of auditSeeds) {
     const existing = await prisma.auditLog.findFirst({
       where: { condoId: log.condoId, action: log.action, entityId: log.entityId },
     });
     if (!existing) {
       await prisma.auditLog.create({
-        data: {
-          condoId: log.condoId,
-          actorId: log.actorId,
-          action: log.action,
-          entityType: log.entityType,
-          entityId: log.entityId,
-          metadata: { seeded: true },
-        },
+        data: { ...log, metadata: { seeded: true } },
       });
     }
   }
-  console.log("  ✅ Audit log entries (4)");
+  console.log("  ✅ Audit logs (with real entity IDs)");
 
   console.log("\n🎉 Seed complete.\n");
   console.log("Test accounts:");
@@ -531,8 +528,8 @@ async function main() {
   console.log("  Ayat Condo Admin:  +251911000010 / Admin123!");
   console.log("  Summit Admin:      +251911000020 / Admin123!");
   console.log("  Ayat Resident 1:   +251911000101 / Resident123!");
-  console.log("  Ayat Resident 2:   +251911000102 / Resident123!  (PENDING_ACTIVATION)");
-  console.log("  Ayat Resident 3:   +251911000103 / Resident123!  (PENDING_ACTIVATION)");
+  console.log("  Ayat Resident 2:   +251911000102 / Resident123!  (PENDING)");
+  console.log("  Ayat Resident 3:   +251911000103 / Resident123!  (PENDING)");
   console.log("  Ayat Resident 4:   +251911000104 / Resident123!");
   console.log("  Summit Resident 1: +251911000201 / Resident123!");
   console.log("\nCondo codes:");
