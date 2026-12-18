@@ -1,36 +1,50 @@
 import { Router } from "express";
 import * as announcementController from "./announcement.controller";
 import { validate } from "../../middleware/validate";
-import { requireAuth, requireRoles, tenantScope } from "../../middleware/auth";
+import { requireAuth, requireRoles, tenantScope, requireClientApp } from "../../middleware/auth";
 import { CreateAnnouncementBodySchema } from "@smart-condo/contracts";
+import { z } from "zod";
+
+// Preprocessor: uppercase originalLang, accept date-only expiresAt
+const CreateAnnouncementBodyWithFix = z.preprocess((data: any) => {
+  if (data && typeof data === "object") {
+    if (typeof data.originalLang === "string") {
+      data.originalLang = data.originalLang.toUpperCase();
+    }
+    if (typeof data.expiresAt === "string" && data.expiresAt.length === 10) {
+      data.expiresAt = data.expiresAt + "T00:00:00.000Z";
+    }
+  }
+  return data;
+}, CreateAnnouncementBodySchema);
 
 export const announcementRouter = Router();
 
-// Admin creates an announcement
 announcementRouter.post(
   "/",
   requireAuth,
   requireRoles("CONDO_ADMIN", "SUPER_ADMIN"),
   tenantScope,
-  validate(CreateAnnouncementBodySchema),
+  validate(CreateAnnouncementBodyWithFix),
   announcementController.create
 );
 
-// Anyone in the condo can list announcements
+announcementRouter.post(
+  "/preview",
+  requireAuth,
+  requireRoles("CONDO_ADMIN", "SUPER_ADMIN"),
+  tenantScope,
+  validate(CreateAnnouncementBodyWithFix),
+  announcementController.preview
+);
+
 announcementRouter.get(
   "/",
   requireAuth,
   tenantScope,
   announcementController.list
 );
-announcementRouter.post(
-  "/preview",
-  requireAuth,
-  requireRoles("CONDO_ADMIN", "SUPER_ADMIN"),
-  tenantScope,
-  validate(CreateAnnouncementBodySchema),
-  announcementController.preview
-);
+
 announcementRouter.get(
   "/:id/read-stats",
   requireAuth,

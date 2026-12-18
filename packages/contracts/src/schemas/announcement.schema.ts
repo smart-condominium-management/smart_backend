@@ -19,7 +19,7 @@ export const AnnouncementResponseSchema = z.object({
   originalLang: z.nativeEnum(Language),
   title: z.string(),
   body: z.string(),
-  language: z.nativeEnum(Language), // The language actually returned (requested or fallback)
+  language: z.nativeEnum(Language),
   fallbackUsed: z.boolean(),
   availableLanguages: z.array(z.nativeEnum(Language)),
   summary: z.array(z.string()),

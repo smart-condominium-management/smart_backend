@@ -17,7 +17,6 @@ export async function createCondo(superAdminId: string, body: {
   gpsCoordinates?: { lat: number; lng: number };
   treasury?: { bankName: string; accountNumber: string; accountName: string };
 }) {
-  // Generate a unique 3-letter + 4-digit code like CND-4KI-4821
   const prefix = body.name.substring(0, 3).toUpperCase().replace(/[^A-Z]/g, "X");
   let code = "";
   let isUnique = false;
@@ -92,10 +91,28 @@ export async function markPromotionPaid(promotionId: string) {
   return prisma.promotion.update({ where: { id: promotionId }, data: { paymentStatus: "PAID" } });
 }
 
-// ---------------------------------------------------------------- Stats
+// ---------------------------------------------------------------- Revenue (fixed)
 export async function getRevenue() {
-  const payments = await prisma.payment.aggregate({ where: { status: "APPROVED" }, _sum: { amount: true }, _count: true });
-  return { totalRevenue: payments._sum.amount?.toString() ?? "0.00", totalPayments: payments._count };
+  // Platform revenue = sum of PAID promotions (what businesses pay the platform)
+  const promos = await prisma.promotion.aggregate({
+    where: { paymentStatus: "PAID" },
+    _sum: { price: true },
+    _count: true,
+  });
+
+  // Resident payments go to condo treasury — NOT platform revenue
+  const residentPayments = await prisma.payment.aggregate({
+    where: { status: "APPROVED" },
+    _sum: { amount: true },
+    _count: true,
+  });
+
+  return {
+    platformRevenue: promos._sum.price?.toString() ?? "0.00",
+    paidPromotions: promos._count,
+    totalResidentPayments: residentPayments._sum.amount?.toString() ?? "0.00",
+    residentPaymentCount: residentPayments._count,
+  };
 }
 
 export async function getDashboard() {

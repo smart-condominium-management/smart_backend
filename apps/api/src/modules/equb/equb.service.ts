@@ -4,6 +4,8 @@ import { ErrorCode } from "@smart-condo/contracts";
 import type { CreateEqubBody } from "@smart-condo/contracts";
 import crypto from "crypto";
 import { emitToCondo } from "../../lib/socket";
+import { getPagination, paginated } from "../../lib/pagination";
+import type { Request } from "express";
 
 const prisma = new PrismaClient();
 
@@ -12,7 +14,7 @@ export async function createEqub(adminId: string, condoId: string, body: CreateE
     data: {
       condoId,
       createdById: adminId,
-      nameEn: body.name, // For simplicity, we just use nameEn. Real implementation would use AI.
+      nameEn: body.name,
       description: body.description,
       originalLang: body.originalLang,
       contributionAmount: body.contributionAmount,
@@ -72,7 +74,6 @@ export async function approveJoin(adminId: string, equbId: string, memberId: str
     data: { status: EqubMemberStatus.APPROVED, decidedById: adminId, decidedAt: new Date() },
   });
 
-  // If Equb reaches max members, set it to ACTIVE
   if (approvedCount + 1 === member.equb.maxMembers) {
     await prisma.equb.update({
       where: { id: equbId },
@@ -90,23 +91,18 @@ export async function drawWinner(adminId: string, equbId: string, condoId: strin
   });
   if (!equb || equb.condoId !== condoId) throw new AppError(ErrorCode.NOT_FOUND, 404, "Equb not found");
   if (equb.status !== EqubStatus.ACTIVE) throw new AppError(ErrorCode.INVALID_STATE, 409, "Equb is not active");
-  
+
   const candidates = equb.members;
   if (candidates.length === 0) throw new AppError(ErrorCode.INVALID_STATE, 409, "No eligible members left to win");
 
-  // Cryptographic random draw
   const winnerIndex = crypto.randomInt(0, candidates.length);
   const winner = candidates[winnerIndex];
 
   const roundNo = equb.currentRound;
   const payoutAmount = Number(equb.contributionAmount) * equb.maxMembers;
 
-  // Transaction: mark member as won, create round, create disbursement
   const result = await prisma.$transaction(async (tx) => {
-    await tx.equbMember.update({
-      where: { id: winner.id },
-      data: { wonRound: roundNo },
-    });
+    await tx.equbMember.update({ where: { id: winner.id }, data: { wonRound: roundNo } });
 
     const round = await tx.equbRound.create({
       data: {
@@ -135,11 +131,10 @@ export async function drawWinner(adminId: string, equbId: string, condoId: strin
       },
     });
 
-    // Increment round, check if done
     const isFinished = equb.currentRound >= equb.maxMembers;
     await tx.equb.update({
       where: { id: equbId },
-      data: { 
+      data: {
         currentRound: isFinished ? equb.currentRound : equb.currentRound + 1,
         status: isFinished ? EqubStatus.COMPLETED : EqubStatus.ACTIVE,
       },
@@ -148,10 +143,32 @@ export async function drawWinner(adminId: string, equbId: string, condoId: strin
     return { roundNo, winnerId: winner.userId, payoutAmount: payoutAmount.toFixed(2) };
   });
 
-  // Fetch winner name for response
   const winnerUser = await prisma.user.findUnique({ where: { id: winner.userId } });
-  
   emitToCondo(condoId, "equb:winner_drawn", { equbId, ...result, winnerName: winnerUser?.fullName });
 
   return { ...result, winnerName: winnerUser?.fullName || "Unknown", message: "Winner drawn successfully" };
+}
+
+// ---------------------------------------------------------------- NEW: join-requests list + close
+
+export async function listJoinRequests(req: Request, equbId: string, condoId: string) {
+  const p = getPagination(req);
+  const where = { equbId, condoId, status: "REQUESTED" as const };
+  const [data, total] = await Promise.all([
+    prisma.equbMember.findMany({
+      where,
+      include: { user: { select: { id: true, fullName: true, phoneNumber: true } } },
+      orderBy: { requestedAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.equbMember.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function closeEqub(adminId: string, equbId: string, condoId: string) {
+  const equb = await prisma.equb.findFirst({ where: { id: equbId, condoId } });
+  if (!equb) throw new AppError(ErrorCode.NOT_FOUND, 404, "Equb not found");
+  return prisma.equb.update({ where: { id: equbId }, data: { status: EqubStatus.COMPLETED } });
 }

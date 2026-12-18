@@ -3,22 +3,23 @@ import { AppError } from "../../lib/AppError";
 import { ErrorCode } from "@smart-condo/contracts";
 import type { CreateIddirBody, CreateClaimBody, ApproveClaimBody } from "@smart-condo/contracts";
 import { emitToCondo } from "../../lib/socket";
+import { getPagination, paginated } from "../../lib/pagination";
+import type { Request } from "express";
 
 const prisma = new PrismaClient();
 
 export async function createIddir(adminId: string, condoId: string, body: CreateIddirBody & { leaderId?: string }) {
   return prisma.iddir.create({
     data: {
-      condoId, createdById: adminId,
-      leaderId: body.leaderId || adminId, // <-- Added
-      name: body.name, description: body.description,
-      monthlyContribution: body.monthlyContribution, status: IddirStatus.ACTIVE,
+      condoId,
+      createdById: adminId,
+      leaderId: body.leaderId || adminId,
+      name: body.name,
+      description: body.description,
+      monthlyContribution: body.monthlyContribution,
+      status: IddirStatus.ACTIVE,
     },
   });
-}
-
-export async function listClaims(iddirId: string, condoId: string) {
-  return prisma.iddirClaim.findMany({ where: { iddirId, condoId }, orderBy: { createdAt: "desc" } });
 }
 
 export async function listIddirs(condoId: string) {
@@ -60,7 +61,6 @@ export async function generateDues(adminId: string, iddirId: string, condoId: st
   });
   if (!iddir || iddir.condoId !== condoId) throw new AppError(ErrorCode.NOT_FOUND, 404, "Iddir not found");
 
-  // Create a ChargeBatch for audit
   const batch = await prisma.chargeBatch.create({
     data: {
       condoId,
@@ -73,7 +73,6 @@ export async function generateDues(adminId: string, iddirId: string, condoId: st
     },
   });
 
-  // Create individual charges
   let created = 0;
   for (const member of iddir.members) {
     try {
@@ -91,7 +90,7 @@ export async function generateDues(adminId: string, iddirId: string, condoId: st
       });
       created++;
     } catch {
-      // Ignore unique constraint violations (charge already exists for this period)
+      // unique constraint on (userId, period, iddirId) — ignore duplicates
     }
   }
 
@@ -102,7 +101,6 @@ export async function createClaim(iddirId: string, userId: string, condoId: stri
   const iddir = await prisma.iddir.findUnique({ where: { id: iddirId } });
   if (!iddir || iddir.condoId !== condoId) throw new AppError(ErrorCode.NOT_FOUND, 404, "Iddir not found");
 
-  // Verify user is an approved member
   const member = await prisma.iddirMember.findUnique({
     where: { iddirId_userId: { iddirId, userId } },
   });
@@ -124,8 +122,24 @@ export async function createClaim(iddirId: string, userId: string, condoId: stri
   });
 }
 
+export async function listClaims(req: Request, iddirId: string, condoId: string) {
+  const p = getPagination(req);
+  const where = { iddirId, condoId };
+  const [data, total] = await Promise.all([
+    prisma.iddirClaim.findMany({
+      where,
+      include: { claimant: { select: { fullName: true, phoneNumber: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.iddirClaim.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
 export async function approveClaim(adminId: string, iddirId: string, claimId: string, condoId: string, body: ApproveClaimBody) {
-  const claim = await prisma.iddirClaim.findUnique({ where: { id: claimId }, include: { iddir: true } });
+  const claim = await prisma.iddirClaim.findUnique({ where: { id: claimId } });
   if (!claim || claim.condoId !== condoId) throw new AppError(ErrorCode.NOT_FOUND, 404, "Claim not found");
   if (claim.status !== IddirClaimStatus.SUBMITTED) throw new AppError(ErrorCode.INVALID_STATE, 409, "Claim is not pending");
 
@@ -165,4 +179,22 @@ export async function approveClaim(adminId: string, iddirId: string, claimId: st
   });
 
   return result.updated;
+}
+
+// ---------------------------------------------------------------- NEW: join-requests list
+
+export async function listJoinRequests(req: Request, iddirId: string, condoId: string) {
+  const p = getPagination(req);
+  const where = { iddirId, condoId, status: "REQUESTED" as const };
+  const [data, total] = await Promise.all([
+    prisma.iddirMember.findMany({
+      where,
+      include: { user: { select: { id: true, fullName: true, phoneNumber: true } } },
+      orderBy: { requestedAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.iddirMember.count({ where }),
+  ]);
+  return paginated(data, total, p);
 }
