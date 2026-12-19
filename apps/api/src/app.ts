@@ -19,11 +19,24 @@ import { publicPromotionRouter, adminPromotionRouter, superPromotionRouter } fro
 import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
 import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 
+// Parse CORS_ORIGIN env: "*" accepts all, otherwise comma-separated list
+function getCorsOrigin(): cors.CorsOptions["origin"] {
+  const raw = env.CORS_ORIGIN.trim();
+  if (raw === "*") return true; // Reflect request origin; allows all
+  const allowed = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  return (origin, callback) => {
+    // Allow requests with no Origin (curl, mobile apps, server-to-server)
+    if (!origin) return callback(null, true);
+    if (allowed.includes(origin)) return callback(null, true);
+    callback(new Error(`CORS: origin ${origin} is not allowed`));
+  };
+}
+
 export function createApp() {
   const app = express();
 
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+  app.use(cors({ origin: getCorsOrigin(), credentials: true }));
   app.use(express.json({ limit: "2mb" }));
   app.use(cookieParser());
 
