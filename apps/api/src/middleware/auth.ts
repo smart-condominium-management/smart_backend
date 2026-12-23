@@ -5,7 +5,6 @@ import { AppError } from "../lib/AppError";
 import jwt from "jsonwebtoken";
 
 // ---------------------------------------------------------------- requireAuth
-
 export const requireAuth: RequestHandler = (req, _res, next) => {
   const header = req.headers.authorization;
   if (!header || !header.startsWith("Bearer ")) {
@@ -37,7 +36,6 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 };
 
 // ---------------------------------------------------------------- requireRoles
-
 export function requireRoles(...allowed: Role[]): RequestHandler {
   return (req, _res, next) => {
     if (!req.user) {
@@ -60,7 +58,6 @@ export function requireRoles(...allowed: Role[]): RequestHandler {
 }
 
 // ---------------------------------------------------------------- requireClientApp
-
 export const requireClientApp = (
   expected: "flutter-resident" | "react-web"
 ): RequestHandler => {
@@ -80,22 +77,55 @@ export const requireClientApp = (
 };
 
 // ---------------------------------------------------------------- tenantScope
-
+//
+// Sets req.scope.condoId. Rules:
+//   - Condo Admin / Resident: uses their token's condoId. No query param needed.
+//   - SUPER_ADMIN (token condoId is null): reads ?condoId= from query OR condoId
+//     from request body. If missing → 400 VALIDATION_ERROR.
+//   - Any other role: 403.
+//
 export const tenantScope: RequestHandler = (req, _res, next) => {
   if (!req.user) {
     return next(
       new AppError(ErrorCode.UNAUTHORIZED, 401, "tenantScope called before requireAuth")
     );
   }
-  if (!req.user.condoId) {
-    return next(
-      new AppError(
-        ErrorCode.FORBIDDEN,
-        403,
-        "This endpoint requires a condo-scoped user"
-      )
-    );
+
+  // Condo-scoped user (RESIDENT / CONDO_ADMIN who has condoId)
+  if (req.user.condoId) {
+    req.scope = { condoId: req.user.condoId };
+    return next();
   }
-  req.scope = { condoId: req.user.condoId };
-  next();
+
+  // SUPER_ADMIN — use ?condoId= or body.condoId
+  const isSuperAdmin = req.user.roles.includes("SUPER_ADMIN");
+  if (isSuperAdmin) {
+    const fromQuery = req.query.condoId as string | undefined;
+    const fromBody =
+      req.body && typeof req.body === "object"
+        ? (req.body as any).condoId
+        : undefined;
+    const condoId = fromQuery || fromBody;
+
+    if (!condoId || typeof condoId !== "string") {
+      return next(
+        new AppError(
+          ErrorCode.VALIDATION_ERROR,
+          400,
+          "Super Admin must provide ?condoId= to scope this request"
+        )
+      );
+    }
+
+    req.scope = { condoId };
+    return next();
+  }
+
+  return next(
+    new AppError(
+      ErrorCode.FORBIDDEN,
+      403,
+      "This endpoint requires a condo-scoped user"
+    )
+  );
 };

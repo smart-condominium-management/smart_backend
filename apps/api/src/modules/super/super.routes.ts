@@ -12,11 +12,20 @@ superAdminRouter.get("/condos/:id", superController.getCondo);
 superAdminRouter.get("/condos/:id/summary", superController.getSummary);
 superAdminRouter.post("/condos/:id/admin", superController.assignAdmin);
 
+// Per-condo drilldowns (Option B)
+superAdminRouter.get("/condos/:id/residents", superController.listCondoResidents);
+superAdminRouter.get("/condos/:id/payments", superController.listCondoPayments);
+superAdminRouter.get("/condos/:id/equbs", superController.listCondoEqubs);
+superAdminRouter.get("/condos/:id/iddirs", superController.listCondoIddirs);
+superAdminRouter.get("/condos/:id/reports", superController.listCondoReports);
+superAdminRouter.get("/condos/:id/rooms", superController.listCondoRooms);
+superAdminRouter.get("/condos/:id/lost-found", superController.listCondoLostFound);
+
 // Promotions
 superAdminRouter.get("/promotions", superController.listPromotions);
 superAdminRouter.post("/promotions/:id/mark-paid", superController.markPaid);
 
-// Payments (platform-wide list)
+// Platform-wide payments
 superAdminRouter.get("/payments", superController.listPayments);
 
 // Stats

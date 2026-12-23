@@ -160,6 +160,127 @@ export async function assignCondoAdmin(condoId: string, phoneNumber: string, ful
   return user;
 }
 
+// ---------------------------------------------------------------- Per-condo drilldowns
+
+export async function listCondoResidents(req: Request, condoId: string, status?: string) {
+  const p = getPagination(req);
+  const where: any = { condoId, deletedAt: null, roles: { has: "RESIDENT" } };
+  if (status) where.status = status;
+  const [data, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      include: { unit: { include: { block: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.user.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function listCondoEqubs(req: Request, condoId: string, status?: string) {
+  const p = getPagination(req);
+  const where: any = { condoId, deletedAt: null };
+  if (status) where.status = status;
+  const [data, total] = await Promise.all([
+    prisma.equb.findMany({
+      where,
+      include: { _count: { select: { members: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.equb.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function listCondoIddirs(req: Request, condoId: string) {
+  const p = getPagination(req);
+  const where: any = { condoId, deletedAt: null };
+  const [data, total] = await Promise.all([
+    prisma.iddir.findMany({
+      where,
+      include: { _count: { select: { members: true, claims: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.iddir.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function listCondoRooms(req: Request, condoId: string, status?: string) {
+  const p = getPagination(req);
+  const where: any = { condoId, deletedAt: null };
+  if (status) where.status = status;
+  const [data, total] = await Promise.all([
+    prisma.roomListing.findMany({
+      where,
+      include: { poster: { select: { fullName: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.roomListing.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function listCondoLostFound(req: Request, condoId: string, status?: string) {
+  const p = getPagination(req);
+  const where: any = { condoId, deletedAt: null };
+  if (status) where.status = status;
+  const [data, total] = await Promise.all([
+    prisma.lostFoundItem.findMany({
+      where,
+      include: { reporter: { select: { fullName: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.lostFoundItem.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function listCondoReports(req: Request, condoId: string, status?: string, category?: string) {
+  const p = getPagination(req);
+  const where: any = { condoId, deletedAt: null };
+  if (status) where.status = status;
+  if (category) where.category = category;
+  const [data, total] = await Promise.all([
+    prisma.report.findMany({
+      where,
+      include: { reporter: { select: { fullName: true } } },
+      orderBy: [{ priority: "desc" }, { createdAt: "desc" }],
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.report.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+export async function listCondoPayments(req: Request, condoId: string, status?: string) {
+  const p = getPagination(req);
+  const where: any = { condoId };
+  if (status) where.status = status;
+  const [data, total] = await Promise.all([
+    prisma.payment.findMany({
+      where,
+      include: { payer: { select: { fullName: true, unit: { select: { unitNo: true } } } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.payment.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
 // ---------------------------------------------------------------- Promotions
 export async function listPromotions(req: Request, status?: PromotionStatus) {
   const p = getPagination(req);

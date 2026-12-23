@@ -9,9 +9,14 @@ export const publicPromotionRouter = Router();
 publicPromotionRouter.get("/", promotionController.listPublic);
 publicPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.create);
 
-// Admin route — authenticated admin submits on behalf of business
+// Admin route — condo admin OR super admin (with ?condoId=) submits on behalf of a business
 export const adminPromotionRouter = Router();
-adminPromotionRouter.use(requireAuth, requireRoles("CONDO_ADMIN"), requireClientApp("react-web"), tenantScope);
+adminPromotionRouter.use(
+  requireAuth,
+  requireRoles("CONDO_ADMIN", "SUPER_ADMIN"),
+  requireClientApp("react-web"),
+  tenantScope
+);
 adminPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.create);
 
 // Super admin routes
