@@ -1,15 +1,15 @@
 {
   "item": [
     {
-      "id": "a5c8a5f3-0a14-4afc-b20b-8f0fff47e50e",
+      "id": "6fa85f6e-de68-4292-b697-b8e4c6845543",
       "name": "api/v1",
       "item": [
         {
-          "id": "f361443b-5acf-4c3d-8dc9-1a2fc8305121",
+          "id": "02e0c233-ff1b-4ec1-a53c-e42b72db1ba7",
           "name": "auth",
           "item": [
             {
-              "id": "9d8c21aa-f5b3-4542-98e1-4ddd40949744",
+              "id": "ab886fd3-3a84-4152-a9b8-a946f9704e9b",
               "name": "Register a new resident",
               "request": {
                 "name": "Register a new resident",
@@ -51,7 +51,7 @@
               },
               "response": [
                 {
-                  "id": "a7317c0c-bbb2-4bb1-8808-e31f8fd7f180",
+                  "id": "2cde7513-45d7-4065-a6e3-2ca3ad2582e3",
                   "name": "Registration created",
                   "originalRequest": {
                     "url": {
@@ -92,12 +92,12 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"id\": \"e46eddef-783f-a2c8-39e2-de360b3ca9ea\",\n  \"status\": \"SUSPENDED\",\n  \"message\": \"laborum officia aute exercitation ullamco\"\n}",
+                  "body": "{\n  \"id\": \"907e2e29-7c79-a3a6-e10d-58393d912d9d\",\n  \"status\": \"PENDING_ACTIVATION\",\n  \"message\": \"magna dolore nulla\"\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 },
                 {
-                  "id": "6ec68911-cbdf-451c-9f23-f6f6a3c61b9d",
+                  "id": "2ab1feff-f68c-410e-95eb-4fbde8218267",
                   "name": "Validation error",
                   "originalRequest": {
                     "url": {
@@ -138,7 +138,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"error\": {\n    \"code\": \"sunt\",\n    \"message\": \"laboris nostrud ea ullamco\",\n    \"details\": [\n      {\n        \"field\": \"sint eu\",\n        \"issue\": \"mollit\"\n      },\n      {\n        \"field\": \"ex dolore\",\n        \"issue\": \"deserunt ipsum\"\n      }\n    ]\n  }\n}",
+                  "body": "{\n  \"error\": {\n    \"code\": \"magna\",\n    \"message\": \"in cillum cupidatat in\",\n    \"details\": [\n      {\n        \"field\": \"sint esse nostrud minim laborum\",\n        \"issue\": \"cupidatat exercitation reprehenderit\"\n      },\n      {\n        \"field\": \"dolor mollit i\",\n        \"issue\": \"culpa aliqua Ut\"\n      }\n    ]\n  }\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -149,7 +149,7 @@
               }
             },
             {
-              "id": "766d6184-0396-4327-aef4-1d3661626d68",
+              "id": "e395fb68-3d94-41db-b94a-042d61b4b544",
               "name": "Login with phone and password",
               "request": {
                 "name": "Login with phone and password",
@@ -197,7 +197,7 @@
               },
               "response": [
                 {
-                  "id": "29ae51ff-d4d6-4ad2-8562-53d5413523c6",
+                  "id": "5f334d70-78e9-4993-a4b2-3768eb4cca26",
                   "name": "Login successful",
                   "originalRequest": {
                     "url": {
@@ -244,12 +244,12 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"accessToken\": \"ea id labore\",\n  \"refreshToken\": \"Duis mollit\",\n  \"expiresIn\": 48204728,\n  \"mustChangePassword\": true,\n  \"user\": {\n    \"id\": \"1b6d5a30-f52a-00d4-0be7-0ec8624701ca\",\n    \"fullName\": \"et\",\n    \"roles\": [\n      \"SUPER_ADMIN\",\n      \"SUPER_ADMIN\"\n    ],\n    \"preferredLanguage\": \"OM\",\n    \"status\": \"ACTIVE\",\n    \"mustChangePassword\": true,\n    \"condo\": {\n      \"id\": \"813dcc91-4b53-3045-6cc1-c48a403c3971\",\n      \"name\": \"minim ea ut adipisicing\",\n      \"code\": \"veniam qui aliquip\"\n    },\n    \"unit\": {\n      \"id\": \"urn:uuid:d678ef1b-8b80-8eb3-659b-5bdb7bcb527f\",\n      \"label\": \"Duis cillum qui Ut consequat\"\n    }\n  }\n}",
+                  "body": "{\n  \"accessToken\": \"dolor\",\n  \"refreshToken\": \"deserunt sint\",\n  \"expiresIn\": 25675564,\n  \"mustChangePassword\": true,\n  \"user\": {\n    \"id\": \"urn:uuid:40c2221d-c88f-079d-bee0-5c6ad2bfd595\",\n    \"fullName\": \"dolore ut voluptate magna\",\n    \"roles\": [\n      \"RESIDENT\",\n      \"CONDO_ADMIN\"\n    ],\n    \"preferredLanguage\": \"OM\",\n    \"status\": \"SUSPENDED\",\n    \"mustChangePassword\": false,\n    \"condo\": {\n      \"id\": \"24817ab2-f1eb-5798-6f7d-058ea1b6359b\",\n      \"name\": \"ut dolore amet\",\n      \"code\": \"consectetur Excepteur ut nos\"\n    },\n    \"unit\": {\n      \"id\": \"e68d45a3-43ca-3951-ba3d-aa14900ccc32\",\n      \"label\": \"voluptate deserunt nulla\"\n    }\n  }\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 },
                 {
-                  "id": "54fdfcb4-d0c3-4129-ab25-14fb16b3c82c",
+                  "id": "aabac44f-a459-4c10-a4b6-4a16b6ef5860",
                   "name": "Role not allowed or account not verified",
                   "originalRequest": {
                     "url": {
@@ -296,7 +296,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"error\": {\n    \"code\": \"sunt\",\n    \"message\": \"laboris nostrud ea ullamco\",\n    \"details\": [\n      {\n        \"field\": \"sint eu\",\n        \"issue\": \"mollit\"\n      },\n      {\n        \"field\": \"ex dolore\",\n        \"issue\": \"deserunt ipsum\"\n      }\n    ]\n  }\n}",
+                  "body": "{\n  \"error\": {\n    \"code\": \"magna\",\n    \"message\": \"in cillum cupidatat in\",\n    \"details\": [\n      {\n        \"field\": \"sint esse nostrud minim laborum\",\n        \"issue\": \"cupidatat exercitation reprehenderit\"\n      },\n      {\n        \"field\": \"dolor mollit i\",\n        \"issue\": \"culpa aliqua Ut\"\n      }\n    ]\n  }\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -307,7 +307,7 @@
               }
             },
             {
-              "id": "3647c6fd-1cd1-46ed-b312-e07839ca5e96",
+              "id": "9feaf8f3-faac-410c-8f7e-f0943742d859",
               "name": "Refresh access token",
               "request": {
                 "name": "Refresh access token",
@@ -349,7 +349,7 @@
               },
               "response": [
                 {
-                  "id": "4ca1bf7d-9464-46c5-98d8-1a3bd8bdf74a",
+                  "id": "cd558e95-2a5b-4fe8-bc2d-f16c6f3607b8",
                   "name": "New tokens issued",
                   "originalRequest": {
                     "url": {
@@ -390,7 +390,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"accessToken\": \"ea id labore\",\n  \"refreshToken\": \"Duis mollit\",\n  \"expiresIn\": 48204728,\n  \"mustChangePassword\": true,\n  \"user\": {\n    \"id\": \"1b6d5a30-f52a-00d4-0be7-0ec8624701ca\",\n    \"fullName\": \"et\",\n    \"roles\": [\n      \"SUPER_ADMIN\",\n      \"SUPER_ADMIN\"\n    ],\n    \"preferredLanguage\": \"OM\",\n    \"status\": \"ACTIVE\",\n    \"mustChangePassword\": true,\n    \"condo\": {\n      \"id\": \"813dcc91-4b53-3045-6cc1-c48a403c3971\",\n      \"name\": \"minim ea ut adipisicing\",\n      \"code\": \"veniam qui aliquip\"\n    },\n    \"unit\": {\n      \"id\": \"urn:uuid:d678ef1b-8b80-8eb3-659b-5bdb7bcb527f\",\n      \"label\": \"Duis cillum qui Ut consequat\"\n    }\n  }\n}",
+                  "body": "{\n  \"accessToken\": \"dolor\",\n  \"refreshToken\": \"deserunt sint\",\n  \"expiresIn\": 25675564,\n  \"mustChangePassword\": true,\n  \"user\": {\n    \"id\": \"urn:uuid:40c2221d-c88f-079d-bee0-5c6ad2bfd595\",\n    \"fullName\": \"dolore ut voluptate magna\",\n    \"roles\": [\n      \"RESIDENT\",\n      \"CONDO_ADMIN\"\n    ],\n    \"preferredLanguage\": \"OM\",\n    \"status\": \"SUSPENDED\",\n    \"mustChangePassword\": false,\n    \"condo\": {\n      \"id\": \"24817ab2-f1eb-5798-6f7d-058ea1b6359b\",\n      \"name\": \"ut dolore amet\",\n      \"code\": \"consectetur Excepteur ut nos\"\n    },\n    \"unit\": {\n      \"id\": \"e68d45a3-43ca-3951-ba3d-aa14900ccc32\",\n      \"label\": \"voluptate deserunt nulla\"\n    }\n  }\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -401,7 +401,7 @@
               }
             },
             {
-              "id": "38d45d39-f76d-4dc3-9a42-e024d1123010",
+              "id": "3b66448d-4c95-4ca8-bc6c-dec1fc59a915",
               "name": "Get current user",
               "request": {
                 "name": "Get current user",
@@ -438,7 +438,7 @@
               },
               "response": [
                 {
-                  "id": "112505fd-0fb4-49cd-afee-79e1f382e667",
+                  "id": "f5ec32e5-b4d4-4e06-b621-d9123e91e245",
                   "name": "User data",
                   "originalRequest": {
                     "url": {
@@ -479,7 +479,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"id\": \"00f597ec-d1b9-d884-479d-b1d9eef5f3a5\",\n  \"fullName\": \"sint Duis irure veniam eiusmod\",\n  \"roles\": [\n    \"GUARD\",\n    \"CONDO_ADMIN\"\n  ],\n  \"preferredLanguage\": \"AM\",\n  \"status\": \"SUSPENDED\",\n  \"mustChangePassword\": false,\n  \"condo\": {\n    \"id\": \"urn:uuid:35236700-ce08-4e25-72fb-fbb1e76fd526\",\n    \"name\": \"ut Lorem sint ex reprehenderit\",\n    \"code\": \"dolor mollit pariatur\"\n  },\n  \"unit\": {\n    \"id\": \"urn:uuid:a31280f6-46b2-69dc-06cc-31484d313891\",\n    \"label\": \"Lorem veniam enim in voluptate\"\n  }\n}",
+                  "body": "{\n  \"id\": \"urn:uuid:0251e975-fc34-502d-1599-421e3cb444ae\",\n  \"fullName\": \"occaecat incididunt\",\n  \"roles\": [\n    \"CONDO_ADMIN\",\n    \"RESIDENT\"\n  ],\n  \"preferredLanguage\": \"OM\",\n  \"status\": \"ACTIVE\",\n  \"mustChangePassword\": false,\n  \"condo\": {\n    \"id\": \"urn:uuid:74a790c3-e1b7-0846-99a5-e25b2be19409\",\n    \"name\": \"est sit nulla ut\",\n    \"code\": \"Lorem culpa fugiat\"\n  },\n  \"unit\": {\n    \"id\": \"urn:uuid:c9b50a2e-b925-36c1-b013-fa6f03afed92\",\n    \"label\": \"occaecat eu\"\n  }\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -493,7 +493,7 @@
           "event": []
         },
         {
-          "id": "fe9a1e89-3c27-4ea8-8dfb-498e1d4ca412",
+          "id": "776ab72c-74d5-4da9-81d3-fd518afec81b",
           "name": "Get resident balance",
           "request": {
             "name": "Get resident balance",
@@ -537,7 +537,7 @@
           },
           "response": [
             {
-              "id": "1c3c2938-7e74-4092-9eb1-5a5c39bed864",
+              "id": "cc0166fe-491d-4e76-839e-f6d65e918b25",
               "name": "Resident balance",
               "originalRequest": {
                 "url": {
@@ -585,7 +585,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"unit\": {\n    \"id\": \"urn:uuid:4262d44c-08a9-d014-7a05-c23af9f943d8\",\n    \"label\": \"irure magna nisi\"\n  },\n  \"currency\": \"consectetur mollit velit esse\",\n  \"outstandingBalance\": \"ipsum dolor nisi veniam\",\n  \"treasuryAccount\": {\n    \"bankName\": \"laborum Ut veniam eu\",\n    \"accountNumber\": \"eiusmod est ipsum\",\n    \"accountName\": \"sunt in aliqua pariatur\"\n  },\n  \"openCharges\": [\n    {\n      \"id\": \"01f4ae31-6103-8de5-6e50-1cb1246a1fc3\",\n      \"type\": \"IDDIR_DUE\",\n      \"period\": \"fugiat qui\",\n      \"amount\": \"id ad\",\n      \"paidAmount\": \"et sint ut\",\n      \"status\": \"PAID\"\n    },\n    {\n      \"id\": \"urn:uuid:9d64a6c2-c132-ca7b-c87f-ed87bfeebc17\",\n      \"type\": \"GUARD_FEE\",\n      \"period\": \"deserunt cupidatat exercitation\",\n      \"amount\": \"ad deserunt\",\n      \"paidAmount\": \"magna non\",\n      \"status\": \"OPEN\"\n    }\n  ]\n}",
+              "body": "{\n  \"unit\": {\n    \"id\": \"1a100fe8-877b-4162-e4eb-d1f25567ec51\",\n    \"label\": \"sit aliqua\"\n  },\n  \"currency\": \"sint laborum\",\n  \"outstandingBalance\": \"voluptate pariatur ut consequat\",\n  \"treasuryAccount\": {\n    \"bankName\": \"culpa esse\",\n    \"accountNumber\": \"in adipisicing\",\n    \"accountName\": \"mollit labore dolor qui sint\"\n  },\n  \"openCharges\": [\n    {\n      \"id\": \"74f9d7f3-a219-79ad-b97a-2ea3352d1321\",\n      \"type\": \"EQUB_CONTRIBUTION\",\n      \"period\": \"incididunt dolor deserunt do pariatur\",\n      \"amount\": \"id mollit\",\n      \"paidAmount\": \"in qui nulla enim\",\n      \"status\": \"PARTIAL\"\n    },\n    {\n      \"id\": \"urn:uuid:019ee176-1242-ee04-fd48-5e4ea64017ef\",\n      \"type\": \"GUARD_FEE\",\n      \"period\": \"Duis\",\n      \"amount\": \"cillum exercitation amet\",\n      \"paidAmount\": \"occaecat sint\",\n      \"status\": \"PAID\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -596,11 +596,11 @@
           }
         },
         {
-          "id": "a067faaf-8d4b-4636-9dd5-b96640ab9633",
+          "id": "7156e5f5-ff4a-4f0f-94d8-9947c0b40c0b",
           "name": "payments",
           "item": [
             {
-              "id": "fbc99049-c270-4e6f-a012-4252ee1066de",
+              "id": "de88880a-2656-49af-9b82-2cd4f71d6edb",
               "name": "Create a payment (resident)",
               "request": {
                 "name": "Create a payment (resident)",
@@ -661,7 +661,7 @@
               },
               "response": [
                 {
-                  "id": "6560111f-9f5b-4e3f-8e1a-0290cb8e70cb",
+                  "id": "8e17e3ec-0de9-4636-921a-2f6f398a68a1",
                   "name": "Payment created (PENDING)",
                   "originalRequest": {
                     "url": {
@@ -721,12 +721,12 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"id\": \"b07bc868-4c9d-723f-3146-54e4ca643930\",\n  \"status\": \"PENDING\",\n  \"referenceNumber\": \"nulla incididunt veniam esse\",\n  \"amount\": \"reprehenderit nisi elit nostrud\",\n  \"method\": \"BANK_TRANSFER\",\n  \"createdAt\": \"laborum aliqua cupidatat\"\n}",
+                  "body": "{\n  \"id\": \"ac1cc51b-d3e4-a341-cccd-1c292642d630\",\n  \"status\": \"APPROVED\",\n  \"referenceNumber\": \"dolor\",\n  \"amount\": \"nostrud irure nulla\",\n  \"method\": \"BANK_TRANSFER\",\n  \"createdAt\": \"eu qui irure enim\"\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 },
                 {
-                  "id": "b165e631-a675-467e-973e-2416a617f4a8",
+                  "id": "0194747b-e5b8-4ae0-ac53-37da37d0d354",
                   "name": "Duplicate reference number",
                   "originalRequest": {
                     "url": {
@@ -786,7 +786,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"error\": {\n    \"code\": \"sunt\",\n    \"message\": \"laboris nostrud ea ullamco\",\n    \"details\": [\n      {\n        \"field\": \"sint eu\",\n        \"issue\": \"mollit\"\n      },\n      {\n        \"field\": \"ex dolore\",\n        \"issue\": \"deserunt ipsum\"\n      }\n    ]\n  }\n}",
+                  "body": "{\n  \"error\": {\n    \"code\": \"magna\",\n    \"message\": \"in cillum cupidatat in\",\n    \"details\": [\n      {\n        \"field\": \"sint esse nostrud minim laborum\",\n        \"issue\": \"cupidatat exercitation reprehenderit\"\n      },\n      {\n        \"field\": \"dolor mollit i\",\n        \"issue\": \"culpa aliqua Ut\"\n      }\n    ]\n  }\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -797,7 +797,7 @@
               }
             },
             {
-              "id": "54e40008-abf9-41d8-830a-a14e38e23133",
+              "id": "3406818d-0aa6-42fd-950a-030826d2aa4c",
               "name": "Resident lists own payments (paginated)",
               "request": {
                 "name": "Resident lists own payments (paginated)",
@@ -852,7 +852,7 @@
               },
               "response": [
                 {
-                  "id": "16e44833-08f8-4aff-9021-1edce09d7816",
+                  "id": "a4d6b610-e00f-403d-8d79-e49f18bd4812",
                   "name": "Paginated list of payments",
                   "originalRequest": {
                     "url": {
@@ -922,15 +922,15 @@
           "event": []
         },
         {
-          "id": "ea950fde-2570-48c4-9a9a-22845d3e2236",
+          "id": "57b218a4-134d-40b8-998a-a1e9bac65023",
           "name": "admin",
           "item": [
             {
-              "id": "76a07239-9dcc-422d-9c08-6f2290a1097b",
+              "id": "27a05273-ab2f-45db-8583-9b526f5d6465",
               "name": "payments",
               "item": [
                 {
-                  "id": "a89ce583-1956-4010-b292-7cd9bfbf3d9f",
+                  "id": "5a2d4c78-ef76-427d-9a18-bb92355cf52b",
                   "name": "Admin lists payments (paginated)",
                   "request": {
                     "name": "Admin lists payments (paginated)",
@@ -977,7 +977,7 @@
                   },
                   "response": [
                     {
-                      "id": "95613f9c-5384-49fa-b401-a82fefb52a32",
+                      "id": "0bd5342e-ff1d-47fa-b6bf-8067c1c9332b",
                       "name": "Paginated list of payments",
                       "originalRequest": {
                         "url": {
@@ -1038,11 +1038,11 @@
                   }
                 },
                 {
-                  "id": "06b025e9-cf8a-43e6-9f4a-da5acd805485",
+                  "id": "47ab34ec-bd27-4a47-a470-8ec241fda380",
                   "name": "{id}",
                   "item": [
                     {
-                      "id": "213e7561-0dda-4317-a203-e332f67ba522",
+                      "id": "1300138d-e309-44c7-823e-4b814bb84693",
                       "name": "Admin approves a payment",
                       "request": {
                         "name": "Admin approves a payment",
@@ -1095,7 +1095,7 @@
                       },
                       "response": [
                         {
-                          "id": "8f2871f5-4c6e-455c-8739-9d043d5ec97b",
+                          "id": "3bf4eea6-5353-4c10-98c2-318aff07e457",
                           "name": "Payment approved with allocations",
                           "originalRequest": {
                             "url": {
@@ -1152,12 +1152,12 @@
                               "value": "application/json"
                             }
                           ],
-                          "body": "{\n  \"id\": \"urn:uuid:634f0282-912c-b3c6-5523-d52cf8df4054\",\n  \"status\": \"APPROVED\",\n  \"referenceNumber\": \"sed ut\",\n  \"amount\": \"nulla in tempor\",\n  \"method\": \"CBE\",\n  \"createdAt\": \"magna laboris Ut\",\n  \"approvedAt\": \"minim cupidatat\",\n  \"allocations\": [\n    {\n      \"chargeId\": \"urn:uuid:b6fdb96f-ae5e-c233-9a78-f8211e6db32b\",\n      \"amount\": \"minim esse anim\"\n    },\n    {\n      \"chargeId\": \"urn:uuid:b9e6962c-1e69-158f-9919-d93a9bd5684c\",\n      \"amount\": \"labore nostrud amet minim\"\n    }\n  ],\n  \"remainingBalance\": \"ea Duis ullamco qui\"\n}",
+                          "body": "{\n  \"id\": \"34e4854d-9933-e4ef-6d25-bc85f18ccb43\",\n  \"status\": \"APPROVED\",\n  \"referenceNumber\": \"ex Lorem aliqua dolor minim\",\n  \"amount\": \"tempor fugiat voluptate laborum\",\n  \"method\": \"TELEBIRR\",\n  \"createdAt\": \"cillum ex labore\",\n  \"approvedAt\": \"laborum reprehenderit\",\n  \"allocations\": [\n    {\n      \"chargeId\": \"a48c9449-3d93-a0a9-d06f-56f3e9d69208\",\n      \"amount\": \"est dolore\"\n    },\n    {\n      \"chargeId\": \"34110e5f-c2f2-2b85-984e-b0b33870c0d1\",\n      \"amount\": \"sint ex dolor\"\n    }\n  ],\n  \"remainingBalance\": \"ipsum aliqua irure \"\n}",
                           "cookie": [],
                           "_postman_previewlanguage": "json"
                         },
                         {
-                          "id": "c497c1a3-0ff1-4413-87e4-937a51c34775",
+                          "id": "3908aa4d-b2ef-4c19-a667-b496bc6a6682",
                           "name": "Payment is not pending",
                           "originalRequest": {
                             "url": {
@@ -1214,7 +1214,7 @@
                               "value": "application/json"
                             }
                           ],
-                          "body": "{\n  \"error\": {\n    \"code\": \"sunt\",\n    \"message\": \"laboris nostrud ea ullamco\",\n    \"details\": [\n      {\n        \"field\": \"sint eu\",\n        \"issue\": \"mollit\"\n      },\n      {\n        \"field\": \"ex dolore\",\n        \"issue\": \"deserunt ipsum\"\n      }\n    ]\n  }\n}",
+                          "body": "{\n  \"error\": {\n    \"code\": \"magna\",\n    \"message\": \"in cillum cupidatat in\",\n    \"details\": [\n      {\n        \"field\": \"sint esse nostrud minim laborum\",\n        \"issue\": \"cupidatat exercitation reprehenderit\"\n      },\n      {\n        \"field\": \"dolor mollit i\",\n        \"issue\": \"culpa aliqua Ut\"\n      }\n    ]\n  }\n}",
                           "cookie": [],
                           "_postman_previewlanguage": "json"
                         }
@@ -1225,7 +1225,7 @@
                       }
                     },
                     {
-                      "id": "27930044-7de5-42e4-94f7-99d1b5b70121",
+                      "id": "599e464c-3c4a-414d-9451-e6ce335d2277",
                       "name": "Admin rejects a payment",
                       "request": {
                         "name": "Admin rejects a payment",
@@ -1287,7 +1287,7 @@
                       },
                       "response": [
                         {
-                          "id": "5e5c7e32-4fb7-43c5-a325-3a8ae471c11a",
+                          "id": "0000b7f6-0c2e-4388-93cf-a1fd831b5e10",
                           "name": "Payment rejected",
                           "originalRequest": {
                             "url": {
@@ -1362,7 +1362,7 @@
                   "event": []
                 },
                 {
-                  "id": "61f34815-ce12-4b57-88a4-4019ae51cf2d",
+                  "id": "2f509d74-141c-4757-ad35-b5d0145ab66f",
                   "name": "Admin records a cash payment",
                   "request": {
                     "name": "Admin records a cash payment",
@@ -1415,7 +1415,7 @@
                   },
                   "response": [
                     {
-                      "id": "b834af57-edda-458d-876c-9d528a5c79c8",
+                      "id": "6adb8ef9-60fc-4c3a-a4f7-05e815468364",
                       "name": "Cash payment recorded",
                       "originalRequest": {
                         "url": {
@@ -1481,11 +1481,11 @@
               "event": []
             },
             {
-              "id": "ffe6d7a5-49c4-4fd8-acfa-a78b10bea6e1",
+              "id": "d011624f-f816-4140-947b-6de0ea50ab21",
               "name": "reports",
               "item": [
                 {
-                  "id": "65919eff-f2ac-4f3e-bfa2-5ecded059c53",
+                  "id": "11adf82d-0163-473e-ad34-bbc2ff56864f",
                   "name": "Admin lists condo reports (paginated)",
                   "request": {
                     "name": "Admin lists condo reports (paginated)",
@@ -1549,7 +1549,7 @@
                   },
                   "response": [
                     {
-                      "id": "04821c28-5dc3-4c2e-9e3b-46b8c344454e",
+                      "id": "85a3b7a6-c937-4cd8-b3f8-37e6ca36ea74",
                       "name": "Paginated list of reports",
                       "originalRequest": {
                         "url": {
@@ -1613,7 +1613,7 @@
                           "value": "application/json"
                         }
                       ],
-                      "body": "[\n  {\n    \"id\": \"urn:uuid:3bcb75d4-5479-3fb1-a2db-f88129ea26ee\",\n    \"title\": \"laboris\",\n    \"description\": \"Lorem quis cupidatat\",\n    \"photoUrl\": \"aliqua esse nostrud occaecat\",\n    \"originalLang\": \"EN\",\n    \"category\": \"OTHER\",\n    \"priority\": \"MEDIUM\",\n    \"status\": \"ASSIGNED\",\n    \"aiStatus\": \"OK\",\n    \"aiCategory\": \"ELEVATOR\",\n    \"aiPriority\": \"URGENT\",\n    \"aiConfidence\": 74033176.81404117,\n    \"aiReason\": \"ipsum Lorem proident\",\n    \"createdAt\": \"ut ipsum esse fugiat reprehenderit\",\n    \"updatedAt\": \"labore aliquip quis qui\"\n  },\n  {\n    \"id\": \"urn:uuid:38e000bd-5ba0-f3d7-1603-b37091a58021\",\n    \"title\": \"pariatur adipisicing nisi\",\n    \"description\": \"Ut anim aute cupidatat\",\n    \"photoUrl\": \"minim elit aliquip\",\n    \"originalLang\": \"AM\",\n    \"category\": \"OTHER\",\n    \"priority\": \"URGENT\",\n    \"status\": \"CLOSED\",\n    \"aiStatus\": \"FALLBACK\",\n    \"aiCategory\": \"STRUCTURAL\",\n    \"aiPriority\": \"MEDIUM\",\n    \"aiConfidence\": -5886518.208929449,\n    \"aiReason\": \"Lorem deserunt\",\n    \"createdAt\": \"do Lorem\",\n    \"updatedAt\": \"laboris id\"\n  }\n]",
+                      "body": "[\n  {\n    \"id\": \"urn:uuid:49af3a21-7ab7-1aa9-94c0-2dc199cb3444\",\n    \"title\": \"dolore dolor\",\n    \"description\": \"consequat culpa velit voluptate\",\n    \"photoUrl\": \"anim nulla proident sint\",\n    \"originalLang\": \"AM\",\n    \"category\": \"SECURITY\",\n    \"priority\": \"URGENT\",\n    \"status\": \"ASSIGNED\",\n    \"aiStatus\": \"OK\",\n    \"aiCategory\": \"CLEANING\",\n    \"aiPriority\": \"MEDIUM\",\n    \"aiConfidence\": -47950722.59613826,\n    \"aiReason\": \"velit et aliqu\",\n    \"createdAt\": \"sint officia commodo anim enim\",\n    \"updatedAt\": \"do ad null\"\n  },\n  {\n    \"id\": \"9daffc90-4b4f-f1fc-0f59-df47f72818d0\",\n    \"title\": \"et\",\n    \"description\": \"anim aute vo\",\n    \"photoUrl\": \"id cupidatat in adipisicing\",\n    \"originalLang\": \"AM\",\n    \"category\": \"SECURITY\",\n    \"priority\": \"URGENT\",\n    \"status\": \"ASSIGNED\",\n    \"aiStatus\": \"PENDING\",\n    \"aiCategory\": \"CLEANING\",\n    \"aiPriority\": \"LOW\",\n    \"aiConfidence\": 88945066.88915542,\n    \"aiReason\": \"in aliqua dolor\",\n    \"createdAt\": \"ipsum et\",\n    \"updatedAt\": \"dolore est\"\n  }\n]",
                       "cookie": [],
                       "_postman_previewlanguage": "json"
                     }
@@ -1624,11 +1624,11 @@
                   }
                 },
                 {
-                  "id": "322479ce-2af4-43dd-a00a-df4c5e6e3170",
+                  "id": "6db21f42-86cf-4595-8810-7b2d49aaa319",
                   "name": "{id}",
                   "item": [
                     {
-                      "id": "a2ff33ba-ff43-4352-b6ca-4f6ff5fb54d3",
+                      "id": "f381ee15-5d45-4045-b686-35150f4c5be2",
                       "name": "Admin gets a report with its reply thread",
                       "request": {
                         "name": "Admin gets a report with its reply thread",
@@ -1676,7 +1676,7 @@
                       },
                       "response": [
                         {
-                          "id": "b01a6465-bf0a-452f-add2-3b25c3d1b96c",
+                          "id": "b373c11a-ce2d-4a65-bcd5-f891e8e18ac4",
                           "name": "Report with responses",
                           "originalRequest": {
                             "url": {
@@ -1739,7 +1739,7 @@
                       }
                     },
                     {
-                      "id": "45847d93-abd9-434d-9d9b-d65e2c4e8836",
+                      "id": "8dc6cba8-a8e0-4192-bd5e-58c98d81f9c5",
                       "name": "Admin updates report status",
                       "request": {
                         "name": "Admin updates report status",
@@ -1804,7 +1804,7 @@
                       },
                       "response": [
                         {
-                          "id": "23fd88b7-49ee-44f3-a99c-daf72d99d458",
+                          "id": "4e32a54e-f792-4ea3-be51-02a49ccb786e",
                           "name": "Report updated",
                           "originalRequest": {
                             "url": {
@@ -1868,7 +1868,7 @@
                               "value": "application/json"
                             }
                           ],
-                          "body": "{\n  \"id\": \"urn:uuid:bec9b4fd-6ba0-a787-0f76-834f7f209ac5\",\n  \"title\": \"ea adipisicing laboris\",\n  \"description\": \"pariatur sint minim ad aliquip\",\n  \"photoUrl\": \"mollit nisi fugiat velit\",\n  \"originalLang\": \"OM\",\n  \"category\": \"ELEVATOR\",\n  \"priority\": \"URGENT\",\n  \"status\": \"REPORTED\",\n  \"aiStatus\": \"PENDING\",\n  \"aiCategory\": \"NOISE\",\n  \"aiPriority\": \"LOW\",\n  \"aiConfidence\": -8076245.18616727,\n  \"aiReason\": \"laboris officia in sunt\",\n  \"createdAt\": \"irure\",\n  \"updatedAt\": \"ullamco sunt\"\n}",
+                          "body": "{\n  \"id\": \"urn:uuid:2c461ad1-6e88-59a2-c7bb-af4ccb3ff2dd\",\n  \"title\": \"nisi consequat\",\n  \"description\": \"do Excepteur\",\n  \"photoUrl\": \"amet voluptate velit aliquip elit\",\n  \"originalLang\": \"EN\",\n  \"category\": \"PLUMBING\",\n  \"priority\": \"LOW\",\n  \"status\": \"IN_PROGRESS\",\n  \"aiStatus\": \"FALLBACK\",\n  \"aiCategory\": \"SECURITY\",\n  \"aiPriority\": \"MEDIUM\",\n  \"aiConfidence\": 11642044.033394665,\n  \"aiReason\": \"nisi aliqua\",\n  \"createdAt\": \"sed nulla pariatur\",\n  \"updatedAt\": \"commodo cillum dolore sed proident\"\n}",
                           "cookie": [],
                           "_postman_previewlanguage": "json"
                         }
@@ -1879,7 +1879,7 @@
                       }
                     },
                     {
-                      "id": "85645ab7-2ac1-4d86-84ed-9ff0b0f4d869",
+                      "id": "e8272b2b-a507-4560-bb4d-1c4c4085aeeb",
                       "name": "Admin assigns a report to a staff member",
                       "request": {
                         "name": "Admin assigns a report to a staff member",
@@ -1941,7 +1941,7 @@
                       },
                       "response": [
                         {
-                          "id": "d6c01867-de81-4c5a-8bd6-033d888ea633",
+                          "id": "43d5a4b5-5e2e-4959-ad01-177a770a52f8",
                           "name": "Report assigned",
                           "originalRequest": {
                             "url": {
@@ -2019,11 +2019,11 @@
               "event": []
             },
             {
-              "id": "7cea3ebf-7940-4d73-81df-8a5c5491acc7",
+              "id": "545be418-6c73-478a-a53f-7f7874a76139",
               "name": "blocks",
               "item": [
                 {
-                  "id": "8f58ae3c-927d-4d0b-a9ce-a43afd8e2468",
+                  "id": "0b71a352-44b5-4c68-af07-3223404bf237",
                   "name": "Admin creates a block",
                   "request": {
                     "name": "Admin creates a block",
@@ -2069,7 +2069,7 @@
                   },
                   "response": [
                     {
-                      "id": "5f5cf5a4-cb43-4ed2-8ec0-17dd395bed67",
+                      "id": "1425d5d5-fc21-45bc-9a27-66c5eae3142b",
                       "name": "Block created",
                       "originalRequest": {
                         "url": {
@@ -2125,7 +2125,7 @@
                   }
                 },
                 {
-                  "id": "2b9326bf-8d3e-470c-ba10-ef57d48203be",
+                  "id": "0796c2f9-c66e-4bbc-bf04-031e5942c2e6",
                   "name": "Admin lists blocks (paginated)",
                   "request": {
                     "name": "Admin lists blocks (paginated)",
@@ -2167,7 +2167,7 @@
                   },
                   "response": [
                     {
-                      "id": "59d6bf71-09da-4720-97f5-aa3bb5e1f9a5",
+                      "id": "2e6a8816-357e-4be4-b632-9055359e5bca",
                       "name": "Paginated list of blocks",
                       "originalRequest": {
                         "url": {
@@ -2227,11 +2227,11 @@
               "event": []
             },
             {
-              "id": "7c39058d-96ca-4ace-badc-9f4bbd0eb8a4",
+              "id": "9d860250-cc7b-493f-b153-07452f6029de",
               "name": "units",
               "item": [
                 {
-                  "id": "cf7d82a8-d98a-4e35-8d85-021187cc105e",
+                  "id": "4c430a98-6e79-4198-8077-f3b65366a69d",
                   "name": "Admin creates a unit",
                   "request": {
                     "name": "Admin creates a unit",
@@ -2277,7 +2277,7 @@
                   },
                   "response": [
                     {
-                      "id": "0839fcd0-f937-476d-b12e-3d970fb9f15d",
+                      "id": "6db5a5ca-2421-4013-8e30-c952c68011db",
                       "name": "Unit created",
                       "originalRequest": {
                         "url": {
@@ -2333,7 +2333,7 @@
                   }
                 },
                 {
-                  "id": "7ebb656e-9f7c-4d68-bc88-4d273dc80575",
+                  "id": "21a9bb9a-df75-4db7-ab24-d94a946dfdb2",
                   "name": "Admin lists units (paginated)",
                   "request": {
                     "name": "Admin lists units (paginated)",
@@ -2380,7 +2380,7 @@
                   },
                   "response": [
                     {
-                      "id": "c5efd4f1-c35a-4706-88fe-a7b660bb08ab",
+                      "id": "c3d9afbc-d90b-4e45-ac04-73a86bae35b6",
                       "name": "Paginated list of units",
                       "originalRequest": {
                         "url": {
@@ -2444,11 +2444,11 @@
               "event": []
             },
             {
-              "id": "9f07d1d4-e0ce-480e-bff6-df9c2c1aefac",
+              "id": "69a62148-27c0-49f9-b44d-5959faad3d1d",
               "name": "residents",
               "item": [
                 {
-                  "id": "2cd470e6-396a-4d31-a886-9a3f41996704",
+                  "id": "482ec5b1-48d0-4bbe-a192-b19c7529fb5c",
                   "name": "Admin lists residents (paginated)",
                   "request": {
                     "name": "Admin lists residents (paginated)",
@@ -2495,7 +2495,7 @@
                   },
                   "response": [
                     {
-                      "id": "f70a4830-b9e4-4ba4-bcb4-7a2a2f4b7639",
+                      "id": "d804f343-19f0-4036-bdae-ffb69a36a1a4",
                       "name": "Paginated list of residents",
                       "originalRequest": {
                         "url": {
@@ -2556,11 +2556,11 @@
                   }
                 },
                 {
-                  "id": "79590042-9284-4666-97ac-5434db1f6887",
+                  "id": "865fe6e8-0599-45c4-b4fe-90900ec8284f",
                   "name": "{id}",
                   "item": [
                     {
-                      "id": "dfc41a65-3ddc-47c8-825d-c27845867eb5",
+                      "id": "5a7323d0-8e33-4d95-a85c-940b401d8b9e",
                       "name": "Admin rejects a resident registration",
                       "request": {
                         "name": "Admin rejects a resident registration",
@@ -2601,7 +2601,7 @@
                       },
                       "response": [
                         {
-                          "id": "65e69087-164f-4e8d-8240-0743a226d59b",
+                          "id": "ebf5c946-9fe0-4ee5-89f4-0b6d60d91de8",
                           "name": "Resident rejected",
                           "originalRequest": {
                             "url": {
@@ -2659,7 +2659,7 @@
                       }
                     },
                     {
-                      "id": "10104656-d317-4d29-bd4a-b03040a886df",
+                      "id": "9731487e-1f10-4744-9d4c-7e68e5f7cc93",
                       "name": "Admin sends a reminder notification to a resident",
                       "request": {
                         "name": "Admin sends a reminder notification to a resident",
@@ -2715,7 +2715,7 @@
                       },
                       "response": [
                         {
-                          "id": "c02134af-15b4-4a32-b7bb-dbf80df7f16a",
+                          "id": "19b121ca-9594-4de1-89f2-fdc6afad66b7",
                           "name": "Reminder sent",
                           "originalRequest": {
                             "url": {
@@ -2779,6 +2779,157 @@
                       "protocolProfileBehavior": {
                         "disableBodyPruning": true
                       }
+                    },
+                    {
+                      "id": "66c44af6-657f-4397-a4dd-73ec4fb8d25c",
+                      "name": "Admin resets a resident's password (returns temp password, forces change)",
+                      "request": {
+                        "name": "Admin resets a resident's password (returns temp password, forces change)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "admin",
+                            "residents",
+                            ":id",
+                            "reset-password"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "POST",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "3b2a3ef6-b88d-4190-bbd1-baf3108479bc",
+                          "name": "Returns tempPassword + mustChangePassword: true",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "admin",
+                                "residents",
+                                ":id",
+                                "reset-password"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "POST",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        },
+                        {
+                          "id": "f8178d42-c381-43ef-bf13-fe454c5ead8c",
+                          "name": "Resident not found in this condo",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "admin",
+                                "residents",
+                                ":id",
+                                "reset-password"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "POST",
+                            "body": {}
+                          },
+                          "status": "Not Found",
+                          "code": 404,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
                     }
                   ],
                   "event": []
@@ -2787,11 +2938,11 @@
               "event": []
             },
             {
-              "id": "dd0e69b6-c0d2-4c49-a3a9-be34d708f3f3",
+              "id": "3a4691b3-3756-415c-a362-dcb7af87e976",
               "name": "equbs/{id}",
               "item": [
                 {
-                  "id": "62cfd4c1-84cd-4fc1-8842-81a3cee4c19e",
+                  "id": "5686ce13-a046-438b-92c0-3a2f891981ab",
                   "name": "Admin lists pending join requests for an Equb (paginated)",
                   "request": {
                     "name": "Admin lists pending join requests for an Equb (paginated)",
@@ -2843,7 +2994,7 @@
                   },
                   "response": [
                     {
-                      "id": "0c6036e9-596e-44ca-9847-44deeb64a486",
+                      "id": "869eff32-e5fa-455d-ac8e-f3e33e897423",
                       "name": "Paginated list of join requests",
                       "originalRequest": {
                         "url": {
@@ -2910,7 +3061,7 @@
                   }
                 },
                 {
-                  "id": "0784a1db-1396-4b69-bd98-74aafa2e99b0",
+                  "id": "f2de6e83-5584-4644-b05b-7b650ac464d4",
                   "name": "Admin draws a random winner for the current round",
                   "request": {
                     "name": "Admin draws a random winner for the current round",
@@ -2957,7 +3108,7 @@
                   },
                   "response": [
                     {
-                      "id": "f74e82a5-5240-4f62-b2b4-a4581fd901f7",
+                      "id": "31f47194-70cf-4b4f-9bb8-026714a0c82b",
                       "name": "Winner drawn and disbursement created",
                       "originalRequest": {
                         "url": {
@@ -3008,7 +3159,7 @@
                           "value": "application/json"
                         }
                       ],
-                      "body": "{\n  \"roundNo\": -67886309.84868115,\n  \"winnerId\": \"77202b55-bd4e-c93b-b0b8-fd0386852694\",\n  \"winnerName\": \"est sint pariatur\",\n  \"payoutAmount\": \"et culpa nulla\",\n  \"message\": \"cillum do consequat\"\n}",
+                      "body": "{\n  \"roundNo\": 12474270.443775177,\n  \"winnerId\": \"urn:uuid:462ea979-25af-f407-586d-5ac9a4ab13ad\",\n  \"winnerName\": \"esse quis in pariatur\",\n  \"payoutAmount\": \"eiusmod ex\",\n  \"message\": \"incididunt dolor\"\n}",
                       "cookie": [],
                       "_postman_previewlanguage": "json"
                     }
@@ -3019,7 +3170,7 @@
                   }
                 },
                 {
-                  "id": "678b1bad-ba37-4137-8991-826de2deb34b",
+                  "id": "01f8fadf-0f2a-4f24-abe8-0e74d5ac2d7f",
                   "name": "Admin closes/completes an Equb",
                   "request": {
                     "name": "Admin closes/completes an Equb",
@@ -3060,7 +3211,7 @@
                   },
                   "response": [
                     {
-                      "id": "76f3a83c-6c56-48fb-97f4-3d40800713b3",
+                      "id": "f34e300b-1c64-4a10-9863-2805544a7a46",
                       "name": "Equb closed",
                       "originalRequest": {
                         "url": {
@@ -3121,11 +3272,11 @@
               "event": []
             },
             {
-              "id": "cb162c99-ed57-4950-8b27-66e5cf2846d8",
+              "id": "85068803-c805-4943-b2f7-fbe3453409e9",
               "name": "iddirs/{id}",
               "item": [
                 {
-                  "id": "899a1fa9-2da2-41c5-be32-5244196f3a8d",
+                  "id": "d428b973-0601-4977-a3d8-4f1fd090cc49",
                   "name": "Admin lists pending join requests for an Iddir (paginated)",
                   "request": {
                     "name": "Admin lists pending join requests for an Iddir (paginated)",
@@ -3177,7 +3328,7 @@
                   },
                   "response": [
                     {
-                      "id": "8332329d-9ff1-4bf4-a890-d3c003be958f",
+                      "id": "403d9fba-ff30-48f0-baa5-afb6af85b5a2",
                       "name": "Paginated list of join requests",
                       "originalRequest": {
                         "url": {
@@ -3244,11 +3395,11 @@
                   }
                 },
                 {
-                  "id": "8d2f034c-0e3e-499d-8491-010c3761c88c",
+                  "id": "088d7880-fb7b-4274-9fdf-3747c76a0681",
                   "name": "claims",
                   "item": [
                     {
-                      "id": "c14d38f9-82e0-4638-bfb2-d2a5015655a0",
+                      "id": "61489771-0237-43de-a32a-b73e8fd571d4",
                       "name": "Admin lists claims for an Iddir (paginated)",
                       "request": {
                         "name": "Admin lists claims for an Iddir (paginated)",
@@ -3300,7 +3451,7 @@
                       },
                       "response": [
                         {
-                          "id": "3096a031-8811-4b7d-8124-49755594c553",
+                          "id": "a6f0dd69-cc40-4804-a6ec-c515ea54df74",
                           "name": "Paginated list of claims",
                           "originalRequest": {
                             "url": {
@@ -3367,7 +3518,7 @@
                       }
                     },
                     {
-                      "id": "57f67218-c259-4cdf-ab7b-afca636368ce",
+                      "id": "89e35f14-c25b-45ca-be8b-b894115ff55b",
                       "name": "Admin approves a claim and creates disbursement",
                       "request": {
                         "name": "Admin approves a claim and creates disbursement",
@@ -3432,7 +3583,7 @@
                       },
                       "response": [
                         {
-                          "id": "e18137d2-6722-4233-97c2-2e907ec1d02e",
+                          "id": "98bbb8c1-a057-4255-b2c3-8f588f6d23f7",
                           "name": "Claim approved",
                           "originalRequest": {
                             "url": {
@@ -3513,7 +3664,7 @@
               "event": []
             },
             {
-              "id": "e1a636dd-88b6-4fb3-b7b2-8bf27b8e6718",
+              "id": "d6da342c-3c0e-4410-909d-c453b1b67fa2",
               "name": "Condo admin submits a promotion on behalf of a business",
               "request": {
                 "name": "Condo admin submits a promotion on behalf of a business",
@@ -3565,7 +3716,7 @@
               },
               "response": [
                 {
-                  "id": "0e3c7fb8-99a8-416a-984e-75de2359d457",
+                  "id": "e20fe33b-c077-445c-8969-82acff9cf634",
                   "name": "Promotion submitted for review",
                   "originalRequest": {
                     "url": {
@@ -3630,11 +3781,11 @@
           "event": []
         },
         {
-          "id": "dcd388a9-d253-4db1-91d4-0f1b8ee18e04",
+          "id": "55e8b021-3c05-4c09-915a-bb423c4938ad",
           "name": "announcements",
           "item": [
             {
-              "id": "86fc3eec-c645-44ef-bcbb-638e2162de3d",
+              "id": "901b1f0c-622b-4a76-8ca8-90bd83e2fa5b",
               "name": "Admin publishes an announcement (AI translation)",
               "request": {
                 "name": "Admin publishes an announcement (AI translation)",
@@ -3689,7 +3840,7 @@
               },
               "response": [
                 {
-                  "id": "2ae1d9ef-68f5-4996-96b7-c4f163377985",
+                  "id": "a619b618-b1ef-4dac-b61f-cdec909359c5",
                   "name": "Announcement published",
                   "originalRequest": {
                     "url": {
@@ -3743,7 +3894,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"id\": \"urn:uuid:e4d70908-e475-8800-7873-591dbb59a957\",\n  \"type\": \"MOURNING\",\n  \"isPinned\": true,\n  \"originalLang\": \"AM\",\n  \"title\": \"in fugiat ea\",\n  \"body\": \"dolor qui dolor magna\",\n  \"language\": \"OM\",\n  \"fallbackUsed\": true,\n  \"availableLanguages\": [\n    \"OM\",\n    \"OM\"\n  ],\n  \"summary\": [\n    \"pariatur sit sed d\",\n    \"voluptate consequat elit\"\n  ],\n  \"aiStatus\": \"FALLBACK\",\n  \"publishedAt\": \"ipsum ea et\",\n  \"createdAt\": \"qui cillum ut\"\n}",
+                  "body": "{\n  \"id\": \"urn:uuid:fff34bbd-5a21-9b03-520e-c74fc2e7238c\",\n  \"type\": \"EMERGENCY\",\n  \"isPinned\": false,\n  \"originalLang\": \"AM\",\n  \"title\": \"nostrud magna\",\n  \"body\": \"do\",\n  \"language\": \"OM\",\n  \"fallbackUsed\": true,\n  \"availableLanguages\": [\n    \"EN\",\n    \"OM\"\n  ],\n  \"summary\": [\n    \"anim\",\n    \"anim labo\"\n  ],\n  \"aiStatus\": \"PENDING\",\n  \"publishedAt\": \"sunt et culpa\",\n  \"createdAt\": \"Excepteur incididunt cillum magna\"\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -3754,7 +3905,7 @@
               }
             },
             {
-              "id": "432ab0ed-fa16-4336-9425-03fd6c5543c3",
+              "id": "2c94f559-1c25-4ee3-a283-b9d344bda6b2",
               "name": "List announcements (trilingual, paginated)",
               "request": {
                 "name": "List announcements (trilingual, paginated)",
@@ -3807,7 +3958,7 @@
               },
               "response": [
                 {
-                  "id": "1d058395-f52a-44a2-8251-e15422adac3e",
+                  "id": "6d29ffc7-0df5-4ce6-b3b1-e0e01a608c19",
                   "name": "Paginated list of announcements",
                   "originalRequest": {
                     "url": {
@@ -3862,7 +4013,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "[\n  {\n    \"id\": \"urn:uuid:0169f077-638b-14b3-f20d-eb86d237d5b9\",\n    \"type\": \"EMERGENCY\",\n    \"isPinned\": false,\n    \"originalLang\": \"OM\",\n    \"title\": \"ea dolore\",\n    \"body\": \"dolore ipsum ut\",\n    \"language\": \"EN\",\n    \"fallbackUsed\": false,\n    \"availableLanguages\": [\n      \"AM\",\n      \"OM\"\n    ],\n    \"summary\": [\n      \"aute reprehenderit ad\",\n      \"velit cupidatat\"\n    ],\n    \"aiStatus\": \"OK\",\n    \"publishedAt\": \"elit\",\n    \"createdAt\": \"enim quis sed Duis ut\"\n  },\n  {\n    \"id\": \"urn:uuid:cef44d6c-8df2-3fc5-b6b1-48fb22c1fa16\",\n    \"type\": \"MOURNING\",\n    \"isPinned\": false,\n    \"originalLang\": \"EN\",\n    \"title\": \"exercitation ut consectetur in\",\n    \"body\": \"dolore dolor\",\n    \"language\": \"EN\",\n    \"fallbackUsed\": false,\n    \"availableLanguages\": [\n      \"AM\",\n      \"AM\"\n    ],\n    \"summary\": [\n      \"elit ea sed laboris\",\n      \"labore do sint in\"\n    ],\n    \"aiStatus\": \"FALLBACK\",\n    \"publishedAt\": \"pariatur dolore eu\",\n    \"createdAt\": \"ullamco irure dolore ut\"\n  }\n]",
+                  "body": "[\n  {\n    \"id\": \"urn:uuid:efa75b14-85f0-9213-6123-87df875c739d\",\n    \"type\": \"MOURNING\",\n    \"isPinned\": true,\n    \"originalLang\": \"OM\",\n    \"title\": \"veniam culpa ea laboris\",\n    \"body\": \"enim\",\n    \"language\": \"AM\",\n    \"fallbackUsed\": false,\n    \"availableLanguages\": [\n      \"OM\",\n      \"OM\"\n    ],\n    \"summary\": [\n      \"aliqua ipsum cupidatat\",\n      \"in enim est sit\"\n    ],\n    \"aiStatus\": \"OK\",\n    \"publishedAt\": \"quis\",\n    \"createdAt\": \"dolore nisi deserunt sit\"\n  },\n  {\n    \"id\": \"2454f83e-9954-609c-99b1-bab1ae7d8652\",\n    \"type\": \"MOURNING\",\n    \"isPinned\": false,\n    \"originalLang\": \"OM\",\n    \"title\": \"aliquip commodo in cillum\",\n    \"body\": \"qui aliqua laboris id nisi\",\n    \"language\": \"OM\",\n    \"fallbackUsed\": false,\n    \"availableLanguages\": [\n      \"EN\",\n      \"EN\"\n    ],\n    \"summary\": [\n      \"Ut nulla aliqui\",\n      \"irure cillum\"\n    ],\n    \"aiStatus\": \"PENDING\",\n    \"publishedAt\": \"sunt occaecat laboris\",\n    \"createdAt\": \"nulla\"\n  }\n]",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -3873,7 +4024,7 @@
               }
             },
             {
-              "id": "5ce9e614-259e-45e5-b90f-be845504d71e",
+              "id": "a038162e-ba3a-4195-9337-2c7c7b960d60",
               "name": "Preview announcement AI translations (does not save)",
               "request": {
                 "name": "Preview announcement AI translations (does not save)",
@@ -3925,7 +4076,7 @@
               },
               "response": [
                 {
-                  "id": "2071a2ac-7aaa-495b-aa93-b2a58ddb3455",
+                  "id": "2691df3d-3a59-422e-bf04-c8d6b9d064b3",
                   "name": "AI preview of translations and summaries",
                   "originalRequest": {
                     "url": {
@@ -3987,7 +4138,7 @@
               }
             },
             {
-              "id": "f9e31845-0d87-40fe-bede-19e195081870",
+              "id": "bc924147-2e0c-462a-976f-5ff372cd858a",
               "name": "Announcement read stats",
               "request": {
                 "name": "Announcement read stats",
@@ -4027,7 +4178,7 @@
               },
               "response": [
                 {
-                  "id": "85f3172b-dc43-4ce3-81a6-8fd3db7c5028",
+                  "id": "4bc5f3e6-41ef-44c3-a2a3-593ada25e9a1",
                   "name": "Read stats (total, read, unread, percent)",
                   "originalRequest": {
                     "url": {
@@ -4087,11 +4238,11 @@
           "event": []
         },
         {
-          "id": "e2823f6a-142b-4e4f-a951-5dd0da93b80a",
+          "id": "399c2883-3c60-4406-a0a2-0040f2a747be",
           "name": "reports",
           "item": [
             {
-              "id": "9fa82cdc-ec08-4641-b737-9b84340705e7",
+              "id": "d525789d-7659-49e1-9aba-c313c0a5d507",
               "name": "Resident submits a maintenance report with optional photo",
               "request": {
                 "name": "Resident submits a maintenance report with optional photo",
@@ -4171,7 +4322,7 @@
               },
               "response": [
                 {
-                  "id": "18542673-8861-4c33-bc0e-776e03937d15",
+                  "id": "d207cd18-b4fc-40ef-81fc-2e515a53009a",
                   "name": "Report created with AI triage",
                   "originalRequest": {
                     "url": {
@@ -4266,7 +4417,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"id\": \"urn:uuid:bec9b4fd-6ba0-a787-0f76-834f7f209ac5\",\n  \"title\": \"ea adipisicing laboris\",\n  \"description\": \"pariatur sint minim ad aliquip\",\n  \"photoUrl\": \"mollit nisi fugiat velit\",\n  \"originalLang\": \"OM\",\n  \"category\": \"ELEVATOR\",\n  \"priority\": \"URGENT\",\n  \"status\": \"REPORTED\",\n  \"aiStatus\": \"PENDING\",\n  \"aiCategory\": \"NOISE\",\n  \"aiPriority\": \"LOW\",\n  \"aiConfidence\": -8076245.18616727,\n  \"aiReason\": \"laboris officia in sunt\",\n  \"createdAt\": \"irure\",\n  \"updatedAt\": \"ullamco sunt\"\n}",
+                  "body": "{\n  \"id\": \"urn:uuid:2c461ad1-6e88-59a2-c7bb-af4ccb3ff2dd\",\n  \"title\": \"nisi consequat\",\n  \"description\": \"do Excepteur\",\n  \"photoUrl\": \"amet voluptate velit aliquip elit\",\n  \"originalLang\": \"EN\",\n  \"category\": \"PLUMBING\",\n  \"priority\": \"LOW\",\n  \"status\": \"IN_PROGRESS\",\n  \"aiStatus\": \"FALLBACK\",\n  \"aiCategory\": \"SECURITY\",\n  \"aiPriority\": \"MEDIUM\",\n  \"aiConfidence\": 11642044.033394665,\n  \"aiReason\": \"nisi aliqua\",\n  \"createdAt\": \"sed nulla pariatur\",\n  \"updatedAt\": \"commodo cillum dolore sed proident\"\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -4277,7 +4428,7 @@
               }
             },
             {
-              "id": "b37f96ad-a296-4cc1-92d3-ebecc3f3652e",
+              "id": "9fabc160-b3da-491a-a828-24353caa5037",
               "name": "Resident lists own reports (paginated)",
               "request": {
                 "name": "Resident lists own reports (paginated)",
@@ -4319,7 +4470,7 @@
               },
               "response": [
                 {
-                  "id": "d0d01289-3e4a-4d4b-9331-466bd1b360b4",
+                  "id": "7d257b56-6c45-4a04-9335-2e9ca83d343f",
                   "name": "Paginated list of reports",
                   "originalRequest": {
                     "url": {
@@ -4379,15 +4530,15 @@
           "event": []
         },
         {
-          "id": "16e417c9-0c33-4d94-9006-b451a974e5f3",
+          "id": "297bc86f-4441-4f94-ad9c-dbd7aa927072",
           "name": "super",
           "item": [
             {
-              "id": "8c8b240b-270d-45f4-bdbc-365e761a7026",
+              "id": "0010af45-7777-419c-bee9-7373aa7ef3d2",
               "name": "condos",
               "item": [
                 {
-                  "id": "510d831d-77cf-49cd-ad23-85bc77411371",
+                  "id": "85842fab-b8ba-47b4-8732-e5ad37f58875",
                   "name": "Super Admin creates a new condominium",
                   "request": {
                     "name": "Super Admin creates a new condominium",
@@ -4433,7 +4584,7 @@
                   },
                   "response": [
                     {
-                      "id": "3ed6e867-7ac5-4d26-956f-4808be9d9e3c",
+                      "id": "60d989cf-a5c4-42ce-92de-97d223ad9c59",
                       "name": "Condo created with generated code",
                       "originalRequest": {
                         "url": {
@@ -4489,7 +4640,7 @@
                   }
                 },
                 {
-                  "id": "eb5ff504-6b1d-435f-a469-f4d27f438c38",
+                  "id": "58eac959-0728-42c2-822d-1ff14ffe63c6",
                   "name": "Super Admin lists all condominiums (paginated)",
                   "request": {
                     "name": "Super Admin lists all condominiums (paginated)",
@@ -4531,7 +4682,7 @@
                   },
                   "response": [
                     {
-                      "id": "885bae71-7af1-4648-bb0f-cc366b4afc0f",
+                      "id": "4d51b4b4-f654-47dd-9288-0b8f5ab85897",
                       "name": "Paginated list of condos with resident counts",
                       "originalRequest": {
                         "url": {
@@ -4588,11 +4739,11 @@
                   }
                 },
                 {
-                  "id": "fc1d57a4-a795-4f87-8f78-c5659964b4cc",
+                  "id": "4dfd22ae-e845-484a-9108-28e709fe04dd",
                   "name": "{id}",
                   "item": [
                     {
-                      "id": "cbf84db3-df05-40fe-a15d-f00d2f9a8d79",
+                      "id": "8899b88e-1bfe-4465-92fa-4e283d963b97",
                       "name": "Super Admin gets condo detail",
                       "request": {
                         "name": "Super Admin gets condo detail",
@@ -4632,7 +4783,7 @@
                       },
                       "response": [
                         {
-                          "id": "09cbc107-d061-4d3d-a744-b52856036495",
+                          "id": "0e38d845-a737-4acc-b256-9dba3cf5d4ed",
                           "name": "Condo detail with blocks, units, staff",
                           "originalRequest": {
                             "url": {
@@ -4689,7 +4840,7 @@
                       }
                     },
                     {
-                      "id": "2635ba13-7b13-45de-8f51-a46f3542ec6b",
+                      "id": "22cfe192-3939-41ff-96dd-f69653391fdd",
                       "name": "Super Admin gets condo summary counts (all modules)",
                       "request": {
                         "name": "Super Admin gets condo summary counts (all modules)",
@@ -4730,7 +4881,7 @@
                       },
                       "response": [
                         {
-                          "id": "1fb07446-03e0-460a-a5d0-c68e1d4f0e31",
+                          "id": "bb547cf8-1c45-4658-999c-ed37406b2f1e",
                           "name": "Condo summary with counts for residents, payments, equbs, iddirs, reports, rooms, lost-found",
                           "originalRequest": {
                             "url": {
@@ -4788,7 +4939,7 @@
                       }
                     },
                     {
-                      "id": "d0f5eb29-65a5-46af-b2b6-fb5143f597db",
+                      "id": "f1b357ef-caef-4b68-9121-39a746413b2f",
                       "name": "Super Admin assigns a condo admin by phone",
                       "request": {
                         "name": "Super Admin assigns a condo admin by phone",
@@ -4844,7 +4995,7 @@
                       },
                       "response": [
                         {
-                          "id": "f1b39808-b294-4ca2-aa18-d1feaed60057",
+                          "id": "a5257cce-23bd-4a2e-9754-5c1a5e13b6df",
                           "name": "Admin assigned",
                           "originalRequest": {
                             "url": {
@@ -4908,6 +5059,902 @@
                       "protocolProfileBehavior": {
                         "disableBodyPruning": true
                       }
+                    },
+                    {
+                      "id": "0ffe500c-5c7e-47b5-b0a0-311f2208a7a5",
+                      "name": "Super Admin lists residents of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists residents of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "residents"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "status",
+                              "value": "<string>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "b7edc78c-3c2d-4e31-8c4f-edaddcef3777",
+                          "name": "Paginated list of residents",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "residents"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                },
+                                {
+                                  "key": "status",
+                                  "value": "<string>"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
+                    },
+                    {
+                      "id": "92dc1cbf-e93a-4b45-b52a-d64d81c03b56",
+                      "name": "Super Admin lists payments of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists payments of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "payments"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "status",
+                              "value": "<string>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "2e5fea4a-4b2c-481f-8e6e-0d0b93f70be7",
+                          "name": "Paginated list of payments",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "payments"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                },
+                                {
+                                  "key": "status",
+                                  "value": "<string>"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
+                    },
+                    {
+                      "id": "6f5a4d5c-cd6c-4336-8414-6ff6689cddfc",
+                      "name": "Super Admin lists Equbs of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists Equbs of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "equbs"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "status",
+                              "value": "<string>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "24eeb337-94bc-40c8-8e2b-6cb55b0fa391",
+                          "name": "Paginated list of Equbs",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "equbs"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                },
+                                {
+                                  "key": "status",
+                                  "value": "<string>"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
+                    },
+                    {
+                      "id": "e987e7af-8693-4c82-adb0-8e9ffc7278fa",
+                      "name": "Super Admin lists Iddirs of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists Iddirs of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "iddirs"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "b22a1eef-22ea-4a5d-8826-e2cf6594f0c4",
+                          "name": "Paginated list of Iddirs",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "iddirs"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
+                    },
+                    {
+                      "id": "8cd46e4f-ec5a-4bb7-a8b6-8b0f0ce4f267",
+                      "name": "Super Admin lists maintenance reports of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists maintenance reports of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "reports"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "status",
+                              "value": "<string>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "category",
+                              "value": "<string>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "931ee680-0231-4429-861a-909834cef2ea",
+                          "name": "Paginated list of reports",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "reports"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                },
+                                {
+                                  "key": "status",
+                                  "value": "<string>"
+                                },
+                                {
+                                  "key": "category",
+                                  "value": "<string>"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
+                    },
+                    {
+                      "id": "813d1731-288e-4b9d-9364-e8af264895c1",
+                      "name": "Super Admin lists room listings of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists room listings of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "rooms"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "status",
+                              "value": "<string>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "c1edcab5-f24e-4da5-8117-f82731b3e95a",
+                          "name": "Paginated list of rooms",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "rooms"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                },
+                                {
+                                  "key": "status",
+                                  "value": "<string>"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
+                    },
+                    {
+                      "id": "8750b915-e4ea-4e9c-a333-6d7eb870cc39",
+                      "name": "Super Admin lists lost & found items of a condo (paginated)",
+                      "request": {
+                        "name": "Super Admin lists lost & found items of a condo (paginated)",
+                        "description": {},
+                        "url": {
+                          "path": [
+                            "api",
+                            "v1",
+                            "super",
+                            "condos",
+                            ":id",
+                            "lost-found"
+                          ],
+                          "host": [
+                            "{{baseUrl}}"
+                          ],
+                          "query": [
+                            {
+                              "disabled": false,
+                              "key": "page",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "limit",
+                              "value": "<integer>"
+                            },
+                            {
+                              "disabled": false,
+                              "key": "status",
+                              "value": "<string>"
+                            }
+                          ],
+                          "variable": [
+                            {
+                              "disabled": false,
+                              "type": "any",
+                              "value": "<uuid>",
+                              "key": "id",
+                              "description": "(Required) "
+                            }
+                          ]
+                        },
+                        "method": "GET",
+                        "auth": {
+                          "type": "bearer",
+                          "bearer": [
+                            {
+                              "key": "token",
+                              "value": "{{bearerToken}}"
+                            }
+                          ]
+                        }
+                      },
+                      "response": [
+                        {
+                          "id": "a9b6a542-6695-4d24-b9ab-8359246b79b2",
+                          "name": "Paginated list of lost & found items",
+                          "originalRequest": {
+                            "url": {
+                              "path": [
+                                "api",
+                                "v1",
+                                "super",
+                                "condos",
+                                ":id",
+                                "lost-found"
+                              ],
+                              "host": [
+                                "{{baseUrl}}"
+                              ],
+                              "query": [
+                                {
+                                  "key": "page",
+                                  "value": "1"
+                                },
+                                {
+                                  "key": "limit",
+                                  "value": "20"
+                                },
+                                {
+                                  "key": "status",
+                                  "value": "<string>"
+                                }
+                              ],
+                              "variable": [
+                                {
+                                  "disabled": false,
+                                  "type": "any",
+                                  "value": "<uuid>",
+                                  "key": "id",
+                                  "description": "(Required) "
+                                }
+                              ]
+                            },
+                            "header": [
+                              {
+                                "description": {
+                                  "content": "Added as a part of security scheme: bearer",
+                                  "type": "text/plain"
+                                },
+                                "key": "Authorization",
+                                "value": "Bearer <token>"
+                              }
+                            ],
+                            "method": "GET",
+                            "body": {}
+                          },
+                          "status": "OK",
+                          "code": 200,
+                          "header": [
+                            {
+                              "key": "Content-Type",
+                              "value": "text/plain"
+                            }
+                          ],
+                          "body": "",
+                          "cookie": [],
+                          "_postman_previewlanguage": "text"
+                        }
+                      ],
+                      "event": [],
+                      "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                      }
                     }
                   ],
                   "event": []
@@ -4916,11 +5963,11 @@
               "event": []
             },
             {
-              "id": "1b81604e-fdd9-4715-8e0e-3c535ee04022",
+              "id": "6733e63d-d0e1-4f2c-8463-b51a1c75fe4d",
               "name": "promotions",
               "item": [
                 {
-                  "id": "7f59b819-4544-4fa7-b5ae-3a61cfd8f783",
+                  "id": "62975667-e9e6-416a-ba69-cc349dbf0eaa",
                   "name": "Super Admin lists all promotions (paginated)",
                   "request": {
                     "name": "Super Admin lists all promotions (paginated)",
@@ -4967,7 +6014,7 @@
                   },
                   "response": [
                     {
-                      "id": "7c5fe4e5-b128-4523-9e58-d00fd023988c",
+                      "id": "88d35547-14e1-4ed2-845d-8baaf44e98da",
                       "name": "Paginated list of promotions across all statuses",
                       "originalRequest": {
                         "url": {
@@ -5028,11 +6075,11 @@
                   }
                 },
                 {
-                  "id": "e41a60ba-2347-4ab6-a624-5669e6c8a8c2",
+                  "id": "d0ae11eb-47dd-40e6-88d3-edd340fc3583",
                   "name": "{id}",
                   "item": [
                     {
-                      "id": "9e8ecfd4-d52c-49ba-8f00-4b2d3bfd8e5e",
+                      "id": "f5e89e1c-7086-460a-bbf7-0cb2edec4543",
                       "name": "Super Admin reviews a promotion",
                       "request": {
                         "name": "Super Admin reviews a promotion",
@@ -5088,7 +6135,7 @@
                       },
                       "response": [
                         {
-                          "id": "c3bf87db-28a5-4e46-abe4-6aca3db22698",
+                          "id": "b1b87db9-315c-4f65-bffc-94de6ec28146",
                           "name": "Promotion reviewed and published",
                           "originalRequest": {
                             "url": {
@@ -5154,7 +6201,7 @@
                       }
                     },
                     {
-                      "id": "43bee7cc-ed56-4e45-b97e-471cd266aab2",
+                      "id": "6209a149-f795-4c59-b2fb-0b5cf456baf5",
                       "name": "Super Admin marks a promotion as paid",
                       "request": {
                         "name": "Super Admin marks a promotion as paid",
@@ -5195,7 +6242,7 @@
                       },
                       "response": [
                         {
-                          "id": "bcb2067e-de3d-4d32-add9-2d55a0ac655a",
+                          "id": "c8ce658d-ab63-4c31-8486-3d9986f1a498",
                           "name": "Promotion marked as paid",
                           "originalRequest": {
                             "url": {
@@ -5259,7 +6306,7 @@
               "event": []
             },
             {
-              "id": "54435adb-e543-419c-9994-e1814af5d0eb",
+              "id": "7d6f338f-99ea-4119-974b-1a2748ddb310",
               "name": "Super Admin lists payments across all condos (paginated)",
               "request": {
                 "name": "Super Admin lists payments across all condos (paginated)",
@@ -5306,7 +6353,7 @@
               },
               "response": [
                 {
-                  "id": "48d5dc05-95fa-45b7-85b8-78372237bc5a",
+                  "id": "409faecc-433a-408c-ab3b-8069bc8f8639",
                   "name": "Platform-wide payments list with condo info",
                   "originalRequest": {
                     "url": {
@@ -5367,7 +6414,7 @@
               }
             },
             {
-              "id": "9268ceb0-64f2-46ff-8f1c-ad619c2a671a",
+              "id": "c9efff48-4a2a-4b41-bdb9-17bfd975397c",
               "name": "Super Admin dashboard counts",
               "request": {
                 "name": "Super Admin dashboard counts",
@@ -5398,7 +6445,7 @@
               },
               "response": [
                 {
-                  "id": "4182ea62-e7a1-4c9b-9ef3-d870c5cc47cb",
+                  "id": "b8230dc6-aa90-45b8-9f90-b514b05c92fa",
                   "name": "Counts of condos, residents, pending payments, pending promotions",
                   "originalRequest": {
                     "url": {
@@ -5446,7 +6493,7 @@
               }
             },
             {
-              "id": "bbb3edde-69c5-427b-b26e-17f234fe906a",
+              "id": "55ed038e-a7f7-44e1-93be-50244524fad5",
               "name": "Super Admin platform revenue",
               "request": {
                 "name": "Super Admin platform revenue",
@@ -5477,7 +6524,7 @@
               },
               "response": [
                 {
-                  "id": "37f80f5d-b85c-4c17-828d-a3048ea6f433",
+                  "id": "436d6c8c-ce99-4e2c-9202-26045d9fa4c6",
                   "name": "Platform revenue (from paid promotions) + resident payment totals",
                   "originalRequest": {
                     "url": {
@@ -5525,7 +6572,7 @@
               }
             },
             {
-              "id": "450b81f5-ca89-44df-8940-af5c56b667e0",
+              "id": "b44ac2d6-b031-417d-b5e5-e0af962b7712",
               "name": "Super Admin recent audit log (paginated)",
               "request": {
                 "name": "Super Admin recent audit log (paginated)",
@@ -5567,7 +6614,7 @@
               },
               "response": [
                 {
-                  "id": "7c135f46-d793-4c60-99ac-596b71fece13",
+                  "id": "0e567b6b-9c0e-431e-ae0e-4962264e31ce",
                   "name": "Paginated list of audit log entries",
                   "originalRequest": {
                     "url": {
@@ -5624,11 +6671,11 @@
               }
             },
             {
-              "id": "0a8daf56-eca4-4c2a-b7f1-1e702567a295",
+              "id": "4b04bbd7-f4dd-43b4-b973-3faf25d57c50",
               "name": "announcements",
               "item": [
                 {
-                  "id": "beb826b1-4bc5-4c9a-92b6-1577e91a0151",
+                  "id": "999df4e1-1f35-4cac-8e7c-1b9ebc59b6bd",
                   "name": "Super Admin lists all announcements (paginated)",
                   "request": {
                     "name": "Super Admin lists all announcements (paginated)",
@@ -5670,7 +6717,7 @@
                   },
                   "response": [
                     {
-                      "id": "1078c838-15b6-4fb6-a800-53ae11c15b94",
+                      "id": "dba92e9e-f304-4e25-85fc-9ef95b774f74",
                       "name": "Paginated list of announcements across all condos",
                       "originalRequest": {
                         "url": {
@@ -5727,7 +6774,7 @@
                   }
                 },
                 {
-                  "id": "439c0e2d-4963-4309-bfd8-ac968a9cdebe",
+                  "id": "6618bfae-2e00-4e72-ab31-af737f19bde9",
                   "name": "Super Admin creates an announcement (optionally targeting a condo)",
                   "request": {
                     "name": "Super Admin creates an announcement (optionally targeting a condo)",
@@ -5773,7 +6820,7 @@
                   },
                   "response": [
                     {
-                      "id": "d74f622e-1dbc-49d8-9d1f-159943ccde7b",
+                      "id": "a222a44d-06ed-4462-88ba-68d76001967f",
                       "name": "Announcement created",
                       "originalRequest": {
                         "url": {
@@ -5829,11 +6876,11 @@
                   }
                 },
                 {
-                  "id": "5533c002-d8c6-4369-ac44-4554007c995b",
+                  "id": "cef172a2-5f48-428e-b4d2-fac3c10995b0",
                   "name": "{id}",
                   "item": [
                     {
-                      "id": "460caf8e-fdd0-4788-a4e8-4d007e406cda",
+                      "id": "eb451153-32e7-4bf7-93a8-2db47ff91229",
                       "name": "Super Admin updates an announcement",
                       "request": {
                         "name": "Super Admin updates an announcement",
@@ -5888,7 +6935,7 @@
                       },
                       "response": [
                         {
-                          "id": "c235202b-9772-453b-be87-ef5e85cf5929",
+                          "id": "2c882061-72dd-439e-8626-cf254292c456",
                           "name": "Announcement updated",
                           "originalRequest": {
                             "url": {
@@ -5953,7 +7000,7 @@
                       }
                     },
                     {
-                      "id": "6a658690-519c-4d93-bbec-6abff072de50",
+                      "id": "5db6f515-9a12-4367-a4c2-5b420c559c92",
                       "name": "Super Admin soft-deletes an announcement",
                       "request": {
                         "name": "Super Admin soft-deletes an announcement",
@@ -5993,7 +7040,7 @@
                       },
                       "response": [
                         {
-                          "id": "93b70f18-ea65-4b35-b3b6-eaa58a4ac119",
+                          "id": "be5d3bcc-e11e-43bc-86e7-e2d97d07cbd2",
                           "name": "Announcement deleted",
                           "originalRequest": {
                             "url": {
@@ -6054,16 +7101,167 @@
                 }
               ],
               "event": []
+            },
+            {
+              "id": "a208b8de-eddb-47e4-988a-0706da0dad74",
+              "name": "Super Admin resets any user's password (returns temp password, forces change)",
+              "request": {
+                "name": "Super Admin resets any user's password (returns temp password, forces change)",
+                "description": {},
+                "url": {
+                  "path": [
+                    "api",
+                    "v1",
+                    "super",
+                    "users",
+                    ":id",
+                    "reset-password"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": [
+                    {
+                      "disabled": false,
+                      "type": "any",
+                      "value": "<uuid>",
+                      "key": "id",
+                      "description": "(Required) "
+                    }
+                  ]
+                },
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{bearerToken}}"
+                    }
+                  ]
+                }
+              },
+              "response": [
+                {
+                  "id": "e7f8ff90-b45f-42d9-badc-0a3c67a3a3f9",
+                  "name": "Returns tempPassword + mustChangePassword: true",
+                  "originalRequest": {
+                    "url": {
+                      "path": [
+                        "api",
+                        "v1",
+                        "super",
+                        "users",
+                        ":id",
+                        "reset-password"
+                      ],
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "query": [],
+                      "variable": [
+                        {
+                          "disabled": false,
+                          "type": "any",
+                          "value": "<uuid>",
+                          "key": "id",
+                          "description": "(Required) "
+                        }
+                      ]
+                    },
+                    "header": [
+                      {
+                        "description": {
+                          "content": "Added as a part of security scheme: bearer",
+                          "type": "text/plain"
+                        },
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "method": "POST",
+                    "body": {}
+                  },
+                  "status": "OK",
+                  "code": 200,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "text/plain"
+                    }
+                  ],
+                  "body": "",
+                  "cookie": [],
+                  "_postman_previewlanguage": "text"
+                },
+                {
+                  "id": "6d4e0881-c042-40da-b78a-b1b6866c572e",
+                  "name": "User not found",
+                  "originalRequest": {
+                    "url": {
+                      "path": [
+                        "api",
+                        "v1",
+                        "super",
+                        "users",
+                        ":id",
+                        "reset-password"
+                      ],
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "query": [],
+                      "variable": [
+                        {
+                          "disabled": false,
+                          "type": "any",
+                          "value": "<uuid>",
+                          "key": "id",
+                          "description": "(Required) "
+                        }
+                      ]
+                    },
+                    "header": [
+                      {
+                        "description": {
+                          "content": "Added as a part of security scheme: bearer",
+                          "type": "text/plain"
+                        },
+                        "key": "Authorization",
+                        "value": "Bearer <token>"
+                      }
+                    ],
+                    "method": "POST",
+                    "body": {}
+                  },
+                  "status": "Not Found",
+                  "code": 404,
+                  "header": [
+                    {
+                      "key": "Content-Type",
+                      "value": "text/plain"
+                    }
+                  ],
+                  "body": "",
+                  "cookie": [],
+                  "_postman_previewlanguage": "text"
+                }
+              ],
+              "event": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
             }
           ],
           "event": []
         },
         {
-          "id": "b37b2dc5-271e-48f0-abff-52c618dbe5e2",
+          "id": "8df56443-d2e8-4309-a7e3-08098a12e112",
           "name": "equbs",
           "item": [
             {
-              "id": "1f8e4d91-5636-455a-baa9-1477c7944e98",
+              "id": "76fa3f90-3ff6-4170-b8ec-87ced0ff544d",
               "name": "Admin creates an Equb",
               "request": {
                 "name": "Admin creates an Equb",
@@ -6112,7 +7310,7 @@
               },
               "response": [
                 {
-                  "id": "a6b931f3-1518-476d-b281-748c9e113977",
+                  "id": "43722a19-b969-4c4b-9897-f0264983d59a",
                   "name": "Equb created",
                   "originalRequest": {
                     "url": {
@@ -6160,7 +7358,7 @@
                       "value": "application/json"
                     }
                   ],
-                  "body": "{\n  \"id\": \"urn:uuid:12b852ba-19c6-c805-e218-e8ce4a401b9c\",\n  \"name\": \"consequat Lorem sed ex dolor\",\n  \"status\": \"CANCELLED\",\n  \"contributionAmount\": \"elit deserunt\",\n  \"cycleDays\": 99965276.48800614,\n  \"maxMembers\": -20627693.074076653,\n  \"currentRound\": 43746207.449014634,\n  \"memberCount\": -41845002.58951853\n}",
+                  "body": "{\n  \"id\": \"0ed4dd0d-1a1c-0c0d-0c12-21defe08b918\",\n  \"name\": \"labore laborum dolor minim\",\n  \"status\": \"ACTIVE\",\n  \"contributionAmount\": \"culpa cillum in\",\n  \"cycleDays\": -91709024.48616377,\n  \"maxMembers\": 71843093.00555575,\n  \"currentRound\": 3946528.613613561,\n  \"memberCount\": 77079745.00717396\n}",
                   "cookie": [],
                   "_postman_previewlanguage": "json"
                 }
@@ -6171,7 +7369,7 @@
               }
             },
             {
-              "id": "773752f6-d666-49f5-b66e-4359d3045ac9",
+              "id": "68023cfd-5292-4fbc-8520-4f52db0e5989",
               "name": "List Equbs (paginated)",
               "request": {
                 "name": "List Equbs (paginated)",
@@ -6212,7 +7410,7 @@
               },
               "response": [
                 {
-                  "id": "50d61863-93cc-45a0-97d4-e6e7c5277e4e",
+                  "id": "ef772133-b6ac-4c7d-8d26-d9ca8f2a2e9b",
                   "name": "Paginated list of Equbs",
                   "originalRequest": {
                     "url": {
@@ -6268,7 +7466,7 @@
               }
             },
             {
-              "id": "fd6580d9-1430-496f-b3ce-2417860cb8aa",
+              "id": "0d571ae7-b58e-4d43-b181-3d62375928ae",
               "name": "Resident requests to join an Equb",
               "request": {
                 "name": "Resident requests to join an Equb",
@@ -6308,7 +7506,7 @@
               },
               "response": [
                 {
-                  "id": "0ef2f535-9cff-4ee2-9627-925fd303b02c",
+                  "id": "4ec9cefb-780b-4f81-a3a5-76a8f2bbc3c1",
                   "name": "Join request submitted",
                   "originalRequest": {
                     "url": {
@@ -6368,11 +7566,11 @@
           "event": []
         },
         {
-          "id": "3c4b2e4a-21e7-4cc8-8e98-7e6523459dfe",
+          "id": "5182a32a-e814-4048-b04c-d1f89e3c6c8a",
           "name": "iddirs",
           "item": [
             {
-              "id": "c19e80af-d724-408e-b1d6-93b720c4df19",
+              "id": "349208f3-58d3-4be3-a968-2d2263f22fb3",
               "name": "Admin creates an Iddir",
               "request": {
                 "name": "Admin creates an Iddir",
@@ -6417,7 +7615,7 @@
               },
               "response": [
                 {
-                  "id": "35cb255a-5833-4fe3-982c-ca4cb283864d",
+                  "id": "1b9fc76e-836a-467c-b047-1a94fa46fb6d",
                   "name": "Iddir created",
                   "originalRequest": {
                     "url": {
@@ -6472,7 +7670,7 @@
               }
             },
             {
-              "id": "93ae4db1-1283-49b2-b562-647633632390",
+              "id": "286ca572-0d49-4dd1-bedf-c16949aeb88f",
               "name": "List Iddirs (paginated)",
               "request": {
                 "name": "List Iddirs (paginated)",
@@ -6513,7 +7711,7 @@
               },
               "response": [
                 {
-                  "id": "f6a6c6e3-3a9f-4fca-89ad-01b95af2cf6f",
+                  "id": "c45273c0-f1b1-4bef-a90d-3db287ac43a3",
                   "name": "Paginated list of Iddirs",
                   "originalRequest": {
                     "url": {
@@ -6569,7 +7767,7 @@
               }
             },
             {
-              "id": "c932726e-a81b-4e62-8990-407ed760b387",
+              "id": "959273d5-35a1-4ccd-b68f-e2cc407b1e61",
               "name": "Resident submits a claim",
               "request": {
                 "name": "Resident submits a claim",
@@ -6624,7 +7822,7 @@
               },
               "response": [
                 {
-                  "id": "dd200e6d-444d-4148-828a-e95bb9e33308",
+                  "id": "9e588e12-abe2-4939-be5b-e04e8abdd590",
                   "name": "Claim submitted",
                   "originalRequest": {
                     "url": {
@@ -6692,11 +7890,11 @@
           "event": []
         },
         {
-          "id": "2d1b0e3a-a721-4491-b5d9-5e29ce29aa57",
+          "id": "332634f1-f918-49b7-8565-5b47b675d6eb",
           "name": "rooms",
           "item": [
             {
-              "id": "bf7d6c32-e779-4141-b5fb-0db9230d770c",
+              "id": "ceff34e3-e7b3-4b3a-a068-d4b02325cd00",
               "name": "Resident lists a room for rent",
               "request": {
                 "name": "Resident lists a room for rent",
@@ -6741,7 +7939,7 @@
               },
               "response": [
                 {
-                  "id": "3ab22fd3-1bfb-4e2a-bed1-8c3efef2b762",
+                  "id": "21d3f981-ec90-4f4f-89d9-401f82dc262a",
                   "name": "Room listing created",
                   "originalRequest": {
                     "url": {
@@ -6796,7 +7994,7 @@
               }
             },
             {
-              "id": "649206cf-3796-4506-b061-46f845d66438",
+              "id": "30c31b25-1979-4ec2-ae0c-8f658975bc2f",
               "name": "List room listings (paginated)",
               "request": {
                 "name": "List room listings (paginated)",
@@ -6837,7 +8035,7 @@
               },
               "response": [
                 {
-                  "id": "13247906-6829-4565-b67f-96743984e657",
+                  "id": "0876baaf-0c4a-4836-a1dc-5c2c79ad2acd",
                   "name": "Paginated list of room listings",
                   "originalRequest": {
                     "url": {
@@ -6893,7 +8091,7 @@
               }
             },
             {
-              "id": "ecb75723-9f13-4ee5-9a0a-12809bd5eabe",
+              "id": "2e21d7ad-9585-4e06-84c7-069c56eab8f7",
               "name": "Update room status",
               "request": {
                 "name": "Update room status",
@@ -6947,7 +8145,7 @@
               },
               "response": [
                 {
-                  "id": "d08c8edb-e658-4d91-9648-41f6e936414d",
+                  "id": "0fe489d0-da0b-466a-b6fa-90e2372efbac",
                   "name": "Room status updated",
                   "originalRequest": {
                     "url": {
@@ -7014,11 +8212,11 @@
           "event": []
         },
         {
-          "id": "16b41deb-5405-4df9-969b-494389896fbe",
+          "id": "282ffa9e-dad2-4520-9807-a242ae885d8f",
           "name": "lost-found",
           "item": [
             {
-              "id": "656b1c07-b6ba-4f04-ae2d-1505d5dcd101",
+              "id": "f579b71a-7c64-4da2-bf18-e6173365a98f",
               "name": "Resident reports a lost/found item",
               "request": {
                 "name": "Resident reports a lost/found item",
@@ -7063,7 +8261,7 @@
               },
               "response": [
                 {
-                  "id": "92712ed4-7c9d-452c-a037-d5b4053bed51",
+                  "id": "d08206b0-696b-4c0f-ac99-a27ee663223c",
                   "name": "Lost/found item created",
                   "originalRequest": {
                     "url": {
@@ -7118,7 +8316,7 @@
               }
             },
             {
-              "id": "da6050f7-f826-46e2-b44a-1cd2019d0ff6",
+              "id": "0904d556-7258-462c-8bd5-de1efafa6a09",
               "name": "List lost/found items (paginated)",
               "request": {
                 "name": "List lost/found items (paginated)",
@@ -7159,7 +8357,7 @@
               },
               "response": [
                 {
-                  "id": "b5920132-55d3-416a-882d-d920a63ea202",
+                  "id": "b81ef820-fc1f-4078-b6a0-c74579e833e3",
                   "name": "Paginated list of lost/found items",
                   "originalRequest": {
                     "url": {
@@ -7215,7 +8413,7 @@
               }
             },
             {
-              "id": "ee1d8985-56f2-467b-a275-91a81cf7d60d",
+              "id": "b0c4186e-3ccf-4f18-aea4-4a069cdc0678",
               "name": "Update lost/found item status",
               "request": {
                 "name": "Update lost/found item status",
@@ -7269,7 +8467,7 @@
               },
               "response": [
                 {
-                  "id": "9aae4083-e7cd-48ca-becc-7c6ecf289e33",
+                  "id": "52f79e6f-4d70-4797-af0c-af85c5658fc4",
                   "name": "Item status updated",
                   "originalRequest": {
                     "url": {
@@ -7336,11 +8534,11 @@
           "event": []
         },
         {
-          "id": "35a3ae19-660f-43ff-8eeb-3d87c6b0a100",
+          "id": "91d46457-e844-435e-a276-f9f0552f4290",
           "name": "public/promotions",
           "item": [
             {
-              "id": "f272e7bd-12b6-4ee9-af89-0db48deb2c3e",
+              "id": "ee70bce5-0d72-4f2c-9da9-2f96decc83de",
               "name": "Business submits a promotion (public, no login)",
               "request": {
                 "name": "Business submits a promotion (public, no login)",
@@ -7378,7 +8576,7 @@
               },
               "response": [
                 {
-                  "id": "8c6bd412-c28d-43f2-8f8a-0fca18b2e3ca",
+                  "id": "36879d32-df87-435d-8e20-04d377508a8a",
                   "name": "Promotion submitted for review",
                   "originalRequest": {
                     "url": {
@@ -7424,7 +8622,7 @@
               }
             },
             {
-              "id": "53ffb3e0-14b9-4ded-be1b-4e080f478d76",
+              "id": "63c6b2e9-5255-4c74-b7f4-0b1a3a406542",
               "name": "List public promotions (no login, paginated)",
               "request": {
                 "name": "List public promotions (no login, paginated)",
@@ -7458,7 +8656,7 @@
               },
               "response": [
                 {
-                  "id": "b5fd542d-42b5-4e31-8dd7-764195d18627",
+                  "id": "18cdfb77-41ae-457d-8807-0f128fdc3331",
                   "name": "Paginated list of approved promotions",
                   "originalRequest": {
                     "url": {
@@ -7508,7 +8706,7 @@
           "event": []
         },
         {
-          "id": "8b9b54f9-2665-4b6e-83e1-f93996d4093d",
+          "id": "14644852-ef6a-4406-a00d-aac7822323ff",
           "name": "Upload a file (multipart). Returns URL for frontIdUrl/backIdUrl/receiptUrl.",
           "request": {
             "name": "Upload a file (multipart). Returns URL for frontIdUrl/backIdUrl/receiptUrl.",
@@ -7555,7 +8753,7 @@
           },
           "response": [
             {
-              "id": "ba3c400d-f063-490a-8738-813bc424f5b8",
+              "id": "34eaec97-db82-4d05-908c-e9e549e46702",
               "name": "File uploaded — returns { url, filename, size, mimetype }",
               "originalRequest": {
                 "url": {
@@ -7628,7 +8826,7 @@
     }
   ],
   "info": {
-    "_postman_id": "9869a28a-f9fd-4ed1-b248-4e819fa258ec",
+    "_postman_id": "12bd3aa3-4de2-48a9-ab1f-a742d1f07373",
     "name": "Smart Condominium API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": {
