@@ -392,6 +392,70 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     responses: { 200: { description: "Admin assigned" } },
   });
 
+  // Super Admin per-condo drilldown list endpoints
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/residents",
+    summary: "Super Admin lists residents of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery.extend({ status: z.string().optional() }) },
+    responses: { 200: { description: "Paginated list of residents" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/payments",
+    summary: "Super Admin lists payments of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery.extend({ status: z.string().optional() }) },
+    responses: { 200: { description: "Paginated list of payments" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/equbs",
+    summary: "Super Admin lists Equbs of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery.extend({ status: z.string().optional() }) },
+    responses: { 200: { description: "Paginated list of Equbs" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/iddirs",
+    summary: "Super Admin lists Iddirs of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery },
+    responses: { 200: { description: "Paginated list of Iddirs" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/reports",
+    summary: "Super Admin lists maintenance reports of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery.extend({ status: z.string().optional(), category: z.string().optional() }) },
+    responses: { 200: { description: "Paginated list of reports" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/rooms",
+    summary: "Super Admin lists room listings of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery.extend({ status: z.string().optional() }) },
+    responses: { 200: { description: "Paginated list of rooms" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/lost-found",
+    summary: "Super Admin lists lost & found items of a condo (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery.extend({ status: z.string().optional() }) },
+    responses: { 200: { description: "Paginated list of lost & found items" } },
+  });
+
   registry.registerPath({
     method: "get",
     path: "/api/v1/super/promotions",
@@ -504,6 +568,19 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     responses: { 200: { description: "Announcement deleted" } },
   });
 
+  // Super Admin password reset for any user
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/super/users/{id}/reset-password",
+    summary: "Super Admin resets any user's password (returns temp password, forces change)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: {
+      200: { description: "Returns tempPassword + mustChangePassword: true" },
+      404: { description: "User not found" },
+    },
+  });
+
   // ---------------------------------------------------------------- CONDO ADMIN
   registry.registerPath({
     method: "post",
@@ -569,6 +646,18 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       body: { content: { "application/json": { schema: z.object({ message: z.string().min(1).max(500) }) } } },
     },
     responses: { 200: { description: "Reminder sent" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/admin/residents/{id}/reset-password",
+    summary: "Admin resets a resident's password (returns temp password, forces change)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: {
+      200: { description: "Returns tempPassword + mustChangePassword: true" },
+      404: { description: "Resident not found in this condo" },
+    },
   });
 
   // ---------------------------------------------------------------- EQUB

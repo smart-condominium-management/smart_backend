@@ -36,3 +36,11 @@ export const rejectResident = async (req: Request, res: Response, next: NextFunc
 export const sendReminder = async (req: Request, res: Response, next: NextFunction) => {
   try { res.status(200).json(await condoService.sendReminder(req.user!.id, req.scope!.condoId, req.params.id, req.body.message)); } catch (err) { next(err); }
 };
+
+export const resetResidentPassword = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json(
+      await condoService.resetResidentPassword(req.user!.id, req.scope!.condoId, req.params.id)
+    );
+  } catch (err) { next(err); }
+};

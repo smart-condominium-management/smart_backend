@@ -95,3 +95,7 @@ export const auditLog = async (req: Request, res: Response, next: NextFunction) 
   try { res.status(200).json(await superService.getAuditLog(req)); }
   catch (err) { next(err); }
 };
+export const resetUserPassword = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await superService.resetAnyUserPassword(req.user!.id, req.params.id)); }
+  catch (err) { next(err); }
+};

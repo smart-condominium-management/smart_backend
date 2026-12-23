@@ -3,7 +3,9 @@ import { AppError } from "../../lib/AppError";
 import { ErrorCode } from "@smart-condo/contracts";
 import { getPagination, paginated } from "../../lib/pagination";
 import type { Request } from "express";
-
+import bcrypt from "bcrypt";
+import crypto from "crypto";
+import { env } from "../../config/env";
 const prisma = new PrismaClient();
 
 // ---------------------------------------------------------------- Condos
@@ -368,4 +370,45 @@ export async function getAuditLog(req: Request) {
     prisma.auditLog.count(),
   ]);
   return paginated(data, total, p);
+}
+// ---------------------------------------------------------------- reset any user's password
+
+export async function resetAnyUserPassword(superAdminId: string, userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || user.deletedAt) throw new AppError(ErrorCode.NOT_FOUND, 404, "User not found");
+
+  // Guard: super admin should not be able to reset the SYSTEM user
+  if (user.phoneNumber === "+251000000000") {
+    throw new AppError(ErrorCode.INVALID_STATE, 409, "Cannot reset the SYSTEM user");
+  }
+
+  const raw = crypto.randomBytes(6).toString("base64url").replace(/[-_]/g, "").slice(0, 8);
+  const tempPassword = `Tmp-${raw}`;
+  const passwordHash = await bcrypt.hash(tempPassword, env.BCRYPT_SALT_ROUNDS);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash, mustChangePassword: true },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      condoId: user.condoId,
+      actorId: superAdminId,
+      action: "USER_PASSWORD_RESET",
+      entityType: "User",
+      entityId: userId,
+      metadata: { by: "SUPER_ADMIN", targetRoles: user.roles },
+    },
+  });
+
+  return {
+    userId,
+    fullName: user.fullName,
+    phoneNumber: user.phoneNumber,
+    roles: user.roles,
+    tempPassword,
+    mustChangePassword: true,
+    message: "Password reset. Share this temporary password with the user. They must change it on next login.",
+  };
 }

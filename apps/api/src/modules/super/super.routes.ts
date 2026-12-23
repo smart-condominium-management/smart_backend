@@ -28,6 +28,9 @@ superAdminRouter.post("/promotions/:id/mark-paid", superController.markPaid);
 // Platform-wide payments
 superAdminRouter.get("/payments", superController.listPayments);
 
+// User password reset (any user, including other admins)
+superAdminRouter.post("/users/:id/reset-password", superController.resetUserPassword);
+
 // Stats
 superAdminRouter.get("/revenue", superController.revenue);
 superAdminRouter.get("/dashboard", superController.dashboard);

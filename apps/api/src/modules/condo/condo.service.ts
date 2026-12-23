@@ -4,6 +4,9 @@ import { ErrorCode } from "@smart-condo/contracts";
 import type { CreateCondoBody } from "@smart-condo/contracts";
 import { getPagination, paginated } from "../../lib/pagination";
 import type { Request } from "express";
+import bcrypt from "bcrypt";
+import crypto from "crypto";
+import { env } from "../../config/env";
 
 const prisma = new PrismaClient();
 
@@ -89,4 +92,51 @@ export async function sendReminder(adminId: string, condoId: string, userId: str
     data: { userId, condoId, type: "PAYMENT_CREATED", payload: { message, from: adminId, sentAt: new Date().toISOString() } },
   });
   return { message: "Reminder sent", notificationId: notification.id };
+}
+
+// ---------------------------------------------------------------- admin: reset resident password
+
+export async function resetResidentPassword(
+  adminId: string,
+  condoId: string,
+  userId: string
+) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, condoId, deletedAt: null },
+  });
+  if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
+
+  // Generate a short, readable temp password (e.g., "Tmp-4f8k2j9x")
+  const raw = crypto.randomBytes(6).toString("base64url").replace(/[-_]/g, "").slice(0, 8);
+  const tempPassword = `Tmp-${raw}`;
+
+  const passwordHash = await bcrypt.hash(tempPassword, env.BCRYPT_SALT_ROUNDS);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      passwordHash,
+      mustChangePassword: true,
+    },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      condoId,
+      actorId: adminId,
+      action: "RESIDENT_PASSWORD_RESET",
+      entityType: "User",
+      entityId: userId,
+      metadata: { by: "CONDO_ADMIN" },
+    },
+  });
+
+  return {
+    userId,
+    fullName: user.fullName,
+    phoneNumber: user.phoneNumber,
+    tempPassword,
+    mustChangePassword: true,
+    message: "Password reset. Share this temporary password with the resident. They must change it on next login.",
+  };
 }
