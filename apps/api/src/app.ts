@@ -12,6 +12,7 @@ import filesRouter from "./modules/files/files.routes";
 import { residentReportRouter, adminReportRouter } from "./modules/report/report.routes";
 import dashboardRouter from "./modules/dashboard/dashboard.routes";
 import { superAdminRouter } from "./modules/super/super.routes";
+import { superAnnouncementRouter } from "./modules/super/super.announcement.routes";
 import { adminPropertyRouter } from "./modules/condo/condo.routes";
 import roomRouter from "./modules/room/room.routes";
 import lostFoundRouter from "./modules/lostfound/lostfound.routes";
@@ -19,16 +20,14 @@ import { publicPromotionRouter, adminPromotionRouter, superPromotionRouter } fro
 import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
 import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 
-// Parse CORS_ORIGIN env: "*" accepts all, otherwise comma-separated list
 function getCorsOrigin(): cors.CorsOptions["origin"] {
   const raw = env.CORS_ORIGIN.trim();
-  if (raw === "*") return true; // Reflect request origin; allows all
+  if (raw === "*") return true;
   const allowed = raw.split(",").map((s) => s.trim()).filter(Boolean);
   return (origin, callback) => {
-    // Allow requests with no Origin (curl, mobile apps, server-to-server)
     if (!origin) return callback(null, true);
     if (allowed.includes(origin)) return callback(null, true);
-    callback(new Error(`CORS: origin ${origin} is not allowed`));
+    callback(null, false);
   };
 }
 
@@ -44,7 +43,7 @@ export function createApp() {
     res.json({ status: "ok", service: "smart-condo-api", time: new Date().toISOString() });
   });
 
-  // ---- All feature routers ----
+  // ---- Feature routers ----
   app.use(`${env.API_BASE_PATH}/auth`, authRouter);
   app.use(`${env.API_BASE_PATH}/admin/residents`, residentRouter);
   app.use(`${env.API_BASE_PATH}/admin`, adminFinanceRouter);
@@ -65,7 +64,10 @@ export function createApp() {
   app.use(`${env.API_BASE_PATH}/rooms`, roomRouter);
   app.use(`${env.API_BASE_PATH}/lost-found`, lostFoundRouter);
   app.use(`${env.API_BASE_PATH}/public/promotions`, publicPromotionRouter);
+
+  // Super Admin
   app.use(`${env.API_BASE_PATH}/super`, superAdminRouter);
+  app.use(`${env.API_BASE_PATH}/super/announcements`, superAnnouncementRouter);
   app.use(`${env.API_BASE_PATH}/super/promotions`, superPromotionRouter);
 
   // Error handling — MUST be last

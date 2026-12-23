@@ -1756,6 +1756,32 @@
         }
       }
     },
+    "/api/v1/announcements/{id}/read-stats": {
+      "get": {
+        "summary": "Announcement read stats",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read stats (total, read, unread, percent)"
+          }
+        }
+      }
+    },
     "/api/v1/reports": {
       "post": {
         "summary": "Resident submits a maintenance report with optional photo",
@@ -1949,6 +1975,46 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/me": {
+      "get": {
+        "summary": "Resident lists own reports (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of reports"
           }
         }
       }
@@ -2581,6 +2647,32 @@
         }
       }
     },
+    "/api/v1/super/condos/{id}/summary": {
+      "get": {
+        "summary": "Super Admin gets condo summary counts (all modules)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Condo summary with counts for residents, payments, equbs, iddirs, reports, rooms, lost-found"
+          }
+        }
+      }
+    },
     "/api/v1/super/condos/{id}/admin": {
       "post": {
         "summary": "Super Admin assigns a condo admin by phone",
@@ -2754,6 +2846,54 @@
         }
       }
     },
+    "/api/v1/super/payments": {
+      "get": {
+        "summary": "Super Admin lists payments across all condos (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Platform-wide payments list with condo info"
+          }
+        }
+      }
+    },
     "/api/v1/super/dashboard": {
       "get": {
         "summary": "Super Admin dashboard counts",
@@ -2779,7 +2919,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Total revenue and payment count"
+            "description": "Platform revenue (from paid promotions) + resident payment totals"
           }
         }
       }
@@ -2820,6 +2960,217 @@
         "responses": {
           "200": {
             "description": "Paginated list of audit log entries"
+          }
+        }
+      }
+    },
+    "/api/v1/super/announcements": {
+      "get": {
+        "summary": "Super Admin lists all announcements (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of announcements across all condos"
+          }
+        }
+      },
+      "post": {
+        "summary": "Super Admin creates an announcement (optionally targeting a condo)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "SHOP_ALERT",
+                      "EMERGENCY",
+                      "EVENT",
+                      "MOURNING",
+                      "CELEBRATION"
+                    ]
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5000
+                  },
+                  "isPinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "date-time"
+                  },
+                  "condoId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "type",
+                  "originalLang",
+                  "title",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Announcement created"
+          }
+        }
+      }
+    },
+    "/api/v1/super/announcements/{id}": {
+      "patch": {
+        "summary": "Super Admin updates an announcement",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "GENERAL",
+                      "SHOP_ALERT",
+                      "EMERGENCY",
+                      "EVENT",
+                      "MOURNING",
+                      "CELEBRATION"
+                    ]
+                  },
+                  "originalLang": {
+                    "type": "string",
+                    "enum": [
+                      "AM",
+                      "OM",
+                      "EN"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5000
+                  },
+                  "isPinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "nullable": true,
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Announcement updated"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Super Admin soft-deletes an announcement",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Announcement deleted"
           }
         }
       }
@@ -3288,6 +3639,55 @@
         }
       }
     },
+    "/api/v1/admin/equbs/{id}/join-requests": {
+      "get": {
+        "summary": "Admin lists pending join requests for an Equb (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of join requests"
+          }
+        }
+      }
+    },
     "/api/v1/admin/equbs/{id}/draw": {
       "post": {
         "summary": "Admin draws a random winner for the current round",
@@ -3346,6 +3746,32 @@
         }
       }
     },
+    "/api/v1/admin/equbs/{id}/close": {
+      "post": {
+        "summary": "Admin closes/completes an Equb",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Equb closed"
+          }
+        }
+      }
+    },
     "/api/v1/iddirs": {
       "post": {
         "summary": "Admin creates an Iddir",
@@ -3388,6 +3814,44 @@
         "responses": {
           "201": {
             "description": "Iddir created"
+          }
+        }
+      },
+      "get": {
+        "summary": "List Iddirs (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of Iddirs"
           }
         }
       }
@@ -3451,6 +3915,55 @@
         "responses": {
           "201": {
             "description": "Claim submitted"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/iddirs/{id}/join-requests": {
+      "get": {
+        "summary": "Admin lists pending join requests for an Iddir (paginated)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number (default: 1)",
+              "example": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Items per page (max: 50, default: 20)",
+              "example": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of join requests"
           }
         }
       }

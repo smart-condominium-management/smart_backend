@@ -1,7 +1,7 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 
-// Import all the schemas we've built
+// Import all schemas we've built
 import {
   RegisterBodySchema,
   LoginBodySchema,
@@ -10,7 +10,6 @@ import {
   RegisterResponseSchema,
   AuthUserSchema,
 } from "../schemas/auth.schema";
-
 import {
   BalanceResponseSchema,
   CreatePaymentBodySchema,
@@ -18,52 +17,43 @@ import {
   ApprovePaymentResponseSchema,
   RejectPaymentBodySchema,
 } from "../schemas/payment.schema";
-
 import {
   CreateAnnouncementBodySchema,
   AnnouncementResponseSchema,
 } from "../schemas/announcement.schema";
-
 import {
   CreateReportBodySchema,
   ReportResponseSchema,
   UpdateReportStatusBodySchema,
 } from "../schemas/report.schema";
-
 import {
   CreateCondoBodySchema,
   CreateBlockBodySchema,
   CreateUnitBodySchema,
 } from "../schemas/condo.schema";
-
 import {
   CreateEqubBodySchema,
   EqubResponseSchema,
   DrawWinnerResponseSchema,
 } from "../schemas/equb.schema";
-
 import {
   CreateIddirBodySchema,
   CreateClaimBodySchema,
   ApproveClaimBodySchema,
 } from "../schemas/iddir.schema";
-
 import {
   CreateRoomBodySchema,
   UpdateRoomStatusBodySchema,
 } from "../schemas/room.schema";
-
 import {
   CreateLostFoundBodySchema,
   UpdateLostFoundStatusBodySchema,
 } from "../schemas/lostfound.schema";
-
 import {
   CreatePromotionBodySchema,
   ReviewPromotionBodySchema,
 } from "../schemas/promotion.schema";
 
-// Utility to build standard responses
 const errorSchema = z.object({
   error: z.object({
     code: z.string(),
@@ -72,7 +62,6 @@ const errorSchema = z.object({
   }),
 });
 
-// Standard pagination query params
 const paginationQuery = z.object({
   page: z.coerce.number().int().min(1).optional().openapi({ example: 1, description: "Page number (default: 1)" }),
   limit: z.coerce.number().int().min(1).max(50).optional().openapi({ example: 20, description: "Items per page (max: 50, default: 20)" }),
@@ -84,9 +73,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     method: "post",
     path: "/api/v1/auth/register",
     summary: "Register a new resident",
-    request: {
-      body: { content: { "application/json": { schema: RegisterBodySchema } } },
-    },
+    request: { body: { content: { "application/json": { schema: RegisterBodySchema } } } },
     responses: {
       201: { description: "Registration created", content: { "application/json": { schema: RegisterResponseSchema } } },
       400: { description: "Validation error", content: { "application/json": { schema: errorSchema } } },
@@ -201,10 +188,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       body: {
         content: {
           "application/json": {
-            schema: z.object({
-              userId: z.string().uuid(),
-              amount: z.string(),
-            }),
+            schema: z.object({ userId: z.string().uuid(), amount: z.string() }),
           },
         },
       },
@@ -258,6 +242,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     responses: { 200: { description: "Paginated list of announcements", content: { "application/json": { schema: z.array(AnnouncementResponseSchema) } } } },
   });
 
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/announcements/{id}/read-stats",
+    summary: "Announcement read stats",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Read stats (total, read, unread, percent)" } },
+  });
+
   // ---------------------------------------------------------------- REPORTS
   registry.registerPath({
     method: "post",
@@ -277,6 +270,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       },
     },
     responses: { 201: { description: "Report created with AI triage", content: { "application/json": { schema: ReportResponseSchema } } } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/reports/me",
+    summary: "Resident lists own reports (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { query: paginationQuery },
+    responses: { 200: { description: "Paginated list of reports" } },
   });
 
   registry.registerPath({
@@ -314,10 +316,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       body: {
         content: {
           "application/json": {
-            schema: z.object({
-              assignedToId: z.string().uuid(),
-              priority: z.string().optional(),
-            }),
+            schema: z.object({ assignedToId: z.string().uuid(), priority: z.string().optional() }),
           },
         },
       },
@@ -367,6 +366,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/condos/{id}/summary",
+    summary: "Super Admin gets condo summary counts (all modules)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Condo summary with counts for residents, payments, equbs, iddirs, reports, rooms, lost-found" } },
+  });
+
+  registry.registerPath({
     method: "post",
     path: "/api/v1/super/condos/{id}/admin",
     summary: "Super Admin assigns a condo admin by phone",
@@ -376,10 +384,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       body: {
         content: {
           "application/json": {
-            schema: z.object({
-              phoneNumber: z.string().regex(/^\+251[97]\d{8}$/),
-              fullName: z.string().min(2),
-            }),
+            schema: z.object({ phoneNumber: z.string().regex(/^\+251[97]\d{8}$/), fullName: z.string().min(2) }),
           },
         },
       },
@@ -419,6 +424,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
 
   registry.registerPath({
     method: "get",
+    path: "/api/v1/super/payments",
+    summary: "Super Admin lists payments across all condos (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { query: paginationQuery.extend({ status: z.string().optional() }) },
+    responses: { 200: { description: "Platform-wide payments list with condo info" } },
+  });
+
+  registry.registerPath({
+    method: "get",
     path: "/api/v1/super/dashboard",
     summary: "Super Admin dashboard counts",
     security: [{ bearerAuth: [] }],
@@ -430,7 +444,7 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     path: "/api/v1/super/revenue",
     summary: "Super Admin platform revenue",
     security: [{ bearerAuth: [] }],
-    responses: { 200: { description: "Total revenue and payment count" } },
+    responses: { 200: { description: "Platform revenue (from paid promotions) + resident payment totals" } },
   });
 
   registry.registerPath({
@@ -442,7 +456,55 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     responses: { 200: { description: "Paginated list of audit log entries" } },
   });
 
-  // ---------------------------------------------------------------- CONDO ADMIN (blocks/units/residents)
+  // Super-admin announcements CRUD
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/super/announcements",
+    summary: "Super Admin lists all announcements (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { query: paginationQuery },
+    responses: { 200: { description: "Paginated list of announcements across all condos" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/super/announcements",
+    summary: "Super Admin creates an announcement (optionally targeting a condo)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        content: {
+          "application/json": {
+            schema: CreateAnnouncementBodySchema.extend({ condoId: z.string().uuid().optional() }),
+          },
+        },
+      },
+    },
+    responses: { 201: { description: "Announcement created" } },
+  });
+
+  registry.registerPath({
+    method: "patch",
+    path: "/api/v1/super/announcements/{id}",
+    summary: "Super Admin updates an announcement",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ id: z.string().uuid() }),
+      body: { content: { "application/json": { schema: CreateAnnouncementBodySchema.partial() } } },
+    },
+    responses: { 200: { description: "Announcement updated" } },
+  });
+
+  registry.registerPath({
+    method: "delete",
+    path: "/api/v1/super/announcements/{id}",
+    summary: "Super Admin soft-deletes an announcement",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Announcement deleted" } },
+  });
+
+  // ---------------------------------------------------------------- CONDO ADMIN
   registry.registerPath({
     method: "post",
     path: "/api/v1/admin/blocks",
@@ -538,12 +600,30 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/equbs/{id}/join-requests",
+    summary: "Admin lists pending join requests for an Equb (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery },
+    responses: { 200: { description: "Paginated list of join requests" } },
+  });
+
+  registry.registerPath({
     method: "post",
     path: "/api/v1/admin/equbs/{id}/draw",
     summary: "Admin draws a random winner for the current round",
     security: [{ bearerAuth: [] }],
     request: { params: z.object({ id: z.string().uuid() }) },
     responses: { 200: { description: "Winner drawn and disbursement created", content: { "application/json": { schema: DrawWinnerResponseSchema } } } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/admin/equbs/{id}/close",
+    summary: "Admin closes/completes an Equb",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Equb closed" } },
   });
 
   // ---------------------------------------------------------------- IDDIR
@@ -557,6 +637,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
+    method: "get",
+    path: "/api/v1/iddirs",
+    summary: "List Iddirs (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { query: paginationQuery },
+    responses: { 200: { description: "Paginated list of Iddirs" } },
+  });
+
+  registry.registerPath({
     method: "post",
     path: "/api/v1/iddirs/{id}/claims",
     summary: "Resident submits a claim",
@@ -566,6 +655,15 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
       body: { content: { "application/json": { schema: CreateClaimBodySchema } } },
     },
     responses: { 201: { description: "Claim submitted" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/admin/iddirs/{id}/join-requests",
+    summary: "Admin lists pending join requests for an Iddir (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }), query: paginationQuery },
+    responses: { 200: { description: "Paginated list of join requests" } },
   });
 
   registry.registerPath({
@@ -694,8 +792,6 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
         },
       },
     },
-    responses: {
-      201: { description: "File uploaded — returns { url, filename, size, mimetype }" },
-    },
+    responses: { 201: { description: "File uploaded — returns { url, filename, size, mimetype }" } },
   });
 }

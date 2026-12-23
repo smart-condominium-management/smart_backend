@@ -1,4 +1,4 @@
-import { PrismaClient, PromotionStatus } from "@prisma/client";
+import { PrismaClient, PromotionStatus, PaymentStatus } from "@prisma/client";
 import { AppError } from "../../lib/AppError";
 import { ErrorCode } from "@smart-condo/contracts";
 import { getPagination, paginated } from "../../lib/pagination";
@@ -50,16 +50,93 @@ export async function listCondos(req: Request) {
   const p = getPagination(req);
   const where = { deletedAt: null };
   const [data, total] = await Promise.all([
-    prisma.condo.findMany({ where, include: { _count: { select: { users: true, blocks: true, units: true } } }, orderBy: { createdAt: "desc" }, skip: p.skip, take: p.limit }),
+    prisma.condo.findMany({
+      where,
+      include: { _count: { select: { users: true, blocks: true, units: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
     prisma.condo.count({ where }),
   ]);
   return paginated(data, total, p);
 }
 
 export async function getCondo(id: string) {
-  const condo = await prisma.condo.findUnique({ where: { id }, include: { blocks: true, units: true, users: { select: { id: true, fullName: true, roles: true } } } });
+  const condo = await prisma.condo.findUnique({
+    where: { id },
+    include: {
+      blocks: true,
+      units: true,
+      users: { select: { id: true, fullName: true, roles: true } },
+    },
+  });
   if (!condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Condo not found");
   return condo;
+}
+
+// ---------------------------------------------------------------- Summary (per-condo counts)
+export async function getCondoSummary(condoId: string) {
+  const condo = await prisma.condo.findUnique({
+    where: { id: condoId },
+    select: { id: true, name: true, code: true, status: true },
+  });
+  if (!condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Condo not found");
+
+  const [
+    residents,
+    pendingResidents,
+    payments,
+    pendingPayments,
+    approvedPayments,
+    equbs,
+    activeEqubs,
+    iddirs,
+    openClaims,
+    reports,
+    openReports,
+    rooms,
+    availableRooms,
+    lostFound,
+    openLostFound,
+  ] = await Promise.all([
+    prisma.user.count({ where: { condoId, roles: { has: "RESIDENT" }, status: "ACTIVE", deletedAt: null } }),
+    prisma.user.count({ where: { condoId, status: "PENDING_ACTIVATION", deletedAt: null } }),
+    prisma.payment.count({ where: { condoId } }),
+    prisma.payment.count({ where: { condoId, status: "PENDING" } }),
+    prisma.payment.count({ where: { condoId, status: "APPROVED" } }),
+    prisma.equb.count({ where: { condoId, deletedAt: null } }),
+    prisma.equb.count({ where: { condoId, status: "ACTIVE" } }),
+    prisma.iddir.count({ where: { condoId, deletedAt: null } }),
+    prisma.iddirClaim.count({ where: { condoId, status: "SUBMITTED" } }),
+    prisma.report.count({ where: { condoId, deletedAt: null } }),
+    prisma.report.count({ where: { condoId, status: { in: ["REPORTED", "ASSIGNED", "IN_PROGRESS"] }, deletedAt: null } }),
+    prisma.roomListing.count({ where: { condoId, deletedAt: null } }),
+    prisma.roomListing.count({ where: { condoId, status: "AVAILABLE", deletedAt: null } }),
+    prisma.lostFoundItem.count({ where: { condoId, deletedAt: null } }),
+    prisma.lostFoundItem.count({ where: { condoId, status: "OPEN", deletedAt: null } }),
+  ]);
+
+  return {
+    condo,
+    counts: {
+      residents,
+      pendingResidents,
+      payments,
+      pendingPayments,
+      approvedPayments,
+      equbs,
+      activeEqubs,
+      iddirs,
+      openClaims,
+      reports,
+      openReports,
+      rooms,
+      availableRooms,
+      lostFound,
+      openLostFound,
+    },
+  };
 }
 
 export async function assignCondoAdmin(condoId: string, phoneNumber: string, fullName: string) {
@@ -67,9 +144,18 @@ export async function assignCondoAdmin(condoId: string, phoneNumber: string, ful
   if (!condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Condo not found");
   let user = await prisma.user.findFirst({ where: { phoneNumber } });
   if (!user) {
-    user = await prisma.user.create({ data: { fullName, phoneNumber, passwordHash: "!temp", mustChangePassword: true, roles: ["CONDO_ADMIN"], status: "ACTIVE", condoId } });
+    user = await prisma.user.create({
+      data: { fullName, phoneNumber, passwordHash: "!temp", mustChangePassword: true, roles: ["CONDO_ADMIN"], status: "ACTIVE", condoId },
+    });
   } else {
-    await prisma.user.update({ where: { id: user.id }, data: { roles: { set: Array.from(new Set([...user.roles, "CONDO_ADMIN"])) as any }, condoId, status: "ACTIVE" } });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        roles: { set: Array.from(new Set([...user.roles, "CONDO_ADMIN"])) as any },
+        condoId,
+        status: "ACTIVE",
+      },
+    });
   }
   return user;
 }
@@ -79,7 +165,13 @@ export async function listPromotions(req: Request, status?: PromotionStatus) {
   const p = getPagination(req);
   const where = status ? { status } : {};
   const [data, total] = await Promise.all([
-    prisma.promotion.findMany({ where, include: { postedBy: { select: { fullName: true } } }, orderBy: { createdAt: "desc" }, skip: p.skip, take: p.limit }),
+    prisma.promotion.findMany({
+      where,
+      include: { postedBy: { select: { fullName: true } } },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
     prisma.promotion.count({ where }),
   ]);
   return paginated(data, total, p);
@@ -91,16 +183,34 @@ export async function markPromotionPaid(promotionId: string) {
   return prisma.promotion.update({ where: { id: promotionId }, data: { paymentStatus: "PAID" } });
 }
 
-// ---------------------------------------------------------------- Revenue (fixed)
+// ---------------------------------------------------------------- Payments (platform-wide list)
+export async function listAllPayments(req: Request, status?: PaymentStatus) {
+  const p = getPagination(req);
+  const where = status ? { status } : {};
+  const [data, total] = await Promise.all([
+    prisma.payment.findMany({
+      where,
+      include: {
+        payer: { select: { fullName: true, unit: { select: { unitNo: true } } } },
+        condo: { select: { id: true, name: true, code: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
+    prisma.payment.count({ where }),
+  ]);
+  return paginated(data, total, p);
+}
+
+// ---------------------------------------------------------------- Revenue
 export async function getRevenue() {
-  // Platform revenue = sum of PAID promotions (what businesses pay the platform)
   const promos = await prisma.promotion.aggregate({
     where: { paymentStatus: "PAID" },
     _sum: { price: true },
     _count: true,
   });
 
-  // Resident payments go to condo treasury — NOT platform revenue
   const residentPayments = await prisma.payment.aggregate({
     where: { status: "APPROVED" },
     _sum: { amount: true },
@@ -128,7 +238,12 @@ export async function getDashboard() {
 export async function getAuditLog(req: Request) {
   const p = getPagination(req);
   const [data, total] = await Promise.all([
-    prisma.auditLog.findMany({ take: p.limit, skip: p.skip, orderBy: { createdAt: "desc" }, include: { actor: { select: { fullName: true, roles: true } } } }),
+    prisma.auditLog.findMany({
+      take: p.limit,
+      skip: p.skip,
+      orderBy: { createdAt: "desc" },
+      include: { actor: { select: { fullName: true, roles: true } } },
+    }),
     prisma.auditLog.count(),
   ]);
   return paginated(data, total, p);

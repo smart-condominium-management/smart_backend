@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import * as superService from "./super.service";
-import { PromotionStatus } from "@prisma/client";
+import { PromotionStatus, PaymentStatus } from "@prisma/client";
 
 export const createCondo = async (req: Request, res: Response, next: NextFunction) => {
   try { res.status(201).json(await superService.createCondo(req.user!.id, req.body)); }
@@ -17,6 +17,11 @@ export const getCondo = async (req: Request, res: Response, next: NextFunction) 
   catch (err) { next(err); }
 };
 
+export const getSummary = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await superService.getCondoSummary(req.params.id)); }
+  catch (err) { next(err); }
+};
+
 export const assignAdmin = async (req: Request, res: Response, next: NextFunction) => {
   try { res.status(200).json(await superService.assignCondoAdmin(req.params.id, req.body.phoneNumber, req.body.fullName)); }
   catch (err) { next(err); }
@@ -29,6 +34,11 @@ export const listPromotions = async (req: Request, res: Response, next: NextFunc
 
 export const markPaid = async (req: Request, res: Response, next: NextFunction) => {
   try { res.status(200).json(await superService.markPromotionPaid(req.params.id)); }
+  catch (err) { next(err); }
+};
+
+export const listPayments = async (req: Request, res: Response, next: NextFunction) => {
+  try { res.status(200).json(await superService.listAllPayments(req, req.query.status as PaymentStatus | undefined)); }
   catch (err) { next(err); }
 };
 
