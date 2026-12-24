@@ -18,3 +18,9 @@ export const UpdateLostFoundStatusBodySchema = z.object({
 });
 
 export type UpdateLostFoundStatusBody = z.infer<typeof UpdateLostFoundStatusBodySchema>;
+
+export const ClaimLostFoundBodySchema = z.object({
+  proofNote: z.string().max(500).optional(),
+});
+
+export type ClaimLostFoundBody = z.infer<typeof ClaimLostFoundBodySchema>;

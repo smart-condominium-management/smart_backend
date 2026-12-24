@@ -19,6 +19,8 @@ import lostFoundRouter from "./modules/lostfound/lostfound.routes";
 import { publicPromotionRouter, adminPromotionRouter, superPromotionRouter } from "./modules/promotion/promotion.routes";
 import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
 import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
+import { chatRouter } from "./modules/chat/chat.routes";
+import { notificationRouter } from "./modules/notification/notification.routes";
 
 function getCorsOrigin(): cors.CorsOptions["origin"] {
   const raw = env.CORS_ORIGIN.trim();
@@ -69,6 +71,9 @@ export function createApp() {
   app.use(`${env.API_BASE_PATH}/super`, superAdminRouter);
   app.use(`${env.API_BASE_PATH}/super/announcements`, superAnnouncementRouter);
   app.use(`${env.API_BASE_PATH}/super/promotions`, superPromotionRouter);
+
+  app.use(`${env.API_BASE_PATH}/chat`, chatRouter);
+app.use(`${env.API_BASE_PATH}/notifications`, notificationRouter);
 
   // Error handling — MUST be last
   app.use(notFoundHandler);

@@ -883,4 +883,123 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     },
     responses: { 201: { description: "File uploaded — returns { url, filename, size, mimetype }" } },
   });
+    // ---------------------------------------------------------------- CHAT
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/chat/messages",
+    summary: "List condo chat messages (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { query: paginationQuery },
+    responses: { 200: { description: "Paginated list of chat messages" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/chat/messages",
+    summary: "Send a condo chat message (optionally reply to a message)",
+    security: [{ bearerAuth: [] }],
+    request: {
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              content: z.string().min(1).max(2000),
+              replyToId: z.string().uuid().optional(),
+              lostFoundId: z.string().uuid().optional(),
+            }),
+          },
+        },
+      },
+    },
+    responses: { 201: { description: "Message sent and broadcast via Socket.IO" } },
+  });
+
+  registry.registerPath({
+    method: "delete",
+    path: "/api/v1/chat/messages/{id}",
+    summary: "Soft-delete own chat message",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Message deleted" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/chat/online",
+    summary: "List user IDs currently connected to this condo's chat",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "Array of userIds online" } },
+  });
+
+  // ---------------------------------------------------------------- NOTIFICATIONS
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/notifications",
+    summary: "List my notifications (paginated)",
+    security: [{ bearerAuth: [] }],
+    request: { query: paginationQuery },
+    responses: { 200: { description: "Paginated list of notifications" } },
+  });
+
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/notifications/unread-count",
+    summary: "Get unread notification count",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "Unread count" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/notifications/{id}/read",
+    summary: "Mark a notification as read",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Notification marked read" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/notifications/mark-all-read",
+    summary: "Mark all my notifications as read",
+    security: [{ bearerAuth: [] }],
+    responses: { 200: { description: "All marked read" } },
+  });
+
+  // ---------------------------------------------------------------- LOST-FOUND additions
+  registry.registerPath({
+    method: "get",
+    path: "/api/v1/lost-found/{id}",
+    summary: "Get a lost/found item detail",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Item detail" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/lost-found/{id}/claim",
+    summary: "Claim a lost/found item",
+    security: [{ bearerAuth: [] }],
+    request: {
+      params: z.object({ id: z.string().uuid() }),
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({ proofNote: z.string().max(500).optional() }),
+          },
+        },
+      },
+    },
+    responses: { 200: { description: "Item claimed, pending admin verification" } },
+  });
+
+  registry.registerPath({
+    method: "post",
+    path: "/api/v1/lost-found/{id}/verify-claim",
+    summary: "Admin verifies a claim",
+    security: [{ bearerAuth: [] }],
+    request: { params: z.object({ id: z.string().uuid() }) },
+    responses: { 200: { description: "Claim verified, status set to CLAIMED" } },
+  });
 }

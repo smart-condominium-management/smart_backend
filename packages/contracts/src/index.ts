@@ -10,3 +10,5 @@ export * from "./schemas/iddir.schema";
 export * from "./schemas/room.schema";
 export * from "./schemas/lostfound.schema";
 export * from "./schemas/promotion.schema";
+export * from "./schemas/chat.schema";
+export * from "./schemas/notification.schema";

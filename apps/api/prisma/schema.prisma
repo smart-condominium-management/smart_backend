@@ -285,6 +285,7 @@ enum NotificationType {
   LOST_FOUND_CREATED
   ROOM_LISTING_CREATED
   PROMOTION_PUBLISHED
+  CHAT_REPLY
 }
 
 // ---------------------------------------------------------------- identity and tenancy
@@ -956,22 +957,29 @@ model LostFoundItem {
 }
 
 model ChatMessage {
-  id          String         @id @default(uuid())
-  condoId     String
-  condo       Condo          @relation(fields: [condoId], references: [id], onDelete: Cascade)
-  lostFoundId String?
-  lostFound   LostFoundItem? @relation(fields: [lostFoundId], references: [id], onDelete: SetNull)
-  senderId    String
-  sender      User           @relation("ChatSender", fields: [senderId], references: [id], onDelete: Restrict)
-  receiverId  String
-  receiver    User           @relation("ChatReceiver", fields: [receiverId], references: [id], onDelete: Restrict)
-  type        ChatType       @default(TEXT)
-  content     String         @db.Text
-  readAt      DateTime?
-  deletedAt   DateTime?
-  createdAt   DateTime       @default(now())
+  id            String         @id @default(uuid())
+  condoId       String
+  condo         Condo          @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  lostFoundId   String?
+  lostFound     LostFoundItem? @relation(fields: [lostFoundId], references: [id], onDelete: SetNull)
+  senderId      String
+  sender        User           @relation("ChatSender", fields: [senderId], references: [id], onDelete: Restrict)
+  receiverId    String?                                    // WAS: String (required). Now nullable for room chat.
+  receiver      User?          @relation("ChatReceiver", fields: [receiverId], references: [id], onDelete: SetNull)
+
+  
+  replyToId     String?
+  replyTo       ChatMessage?   @relation("ChatReplyTo", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies       ChatMessage[]  @relation("ChatReplyTo")
+
+  type          ChatType       @default(TEXT)
+  content       String         @db.Text
+  readAt        DateTime?
+  deletedAt     DateTime?
+  createdAt     DateTime       @default(now())
 
   @@index([condoId])
+  @@index([condoId, createdAt])
   @@index([lostFoundId, createdAt])
   @@index([receiverId, readAt])
   @@map("chat_messages")
