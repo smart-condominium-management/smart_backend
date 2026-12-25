@@ -26,6 +26,7 @@ export const ReportResponseSchema = z.object({
   aiPriority: z.nativeEnum(ReportPriority).nullable(),
   aiConfidence: z.number().nullable(),
   aiReason: z.string().nullable(),
+  aiSuggestion: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

@@ -47,6 +47,7 @@ export async function createReport(
       aiPriority: triage.priority,
       aiConfidence: triage.confidence,
       aiReason: triage.reason,
+      aiSuggestion: triage.suggestion, 
       aiStatus: triage.aiStatus === "OK" ? AiStatus.OK : AiStatus.FALLBACK,
     },
   });

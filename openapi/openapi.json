@@ -1948,6 +1948,10 @@
                       "type": "string",
                       "nullable": true
                     },
+                    "aiSuggestion": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -1969,6 +1973,7 @@
                     "aiPriority",
                     "aiConfidence",
                     "aiReason",
+                    "aiSuggestion",
                     "createdAt",
                     "updatedAt"
                   ]
@@ -2183,6 +2188,10 @@
                         "type": "string",
                         "nullable": true
                       },
+                      "aiSuggestion": {
+                        "type": "string",
+                        "nullable": true
+                      },
                       "createdAt": {
                         "type": "string"
                       },
@@ -2204,6 +2213,7 @@
                       "aiPriority",
                       "aiConfidence",
                       "aiReason",
+                      "aiSuggestion",
                       "createdAt",
                       "updatedAt"
                     ]
@@ -2423,6 +2433,10 @@
                       "type": "string",
                       "nullable": true
                     },
+                    "aiSuggestion": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -2444,6 +2458,7 @@
                     "aiPriority",
                     "aiConfidence",
                     "aiReason",
+                    "aiSuggestion",
                     "createdAt",
                     "updatedAt"
                   ]

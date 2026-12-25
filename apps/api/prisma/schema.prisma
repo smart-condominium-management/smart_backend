@@ -890,6 +890,7 @@ model Report {
   aiPriority   ReportPriority?
   aiConfidence Float?
   aiReason     String?
+   aiSuggestion    String?    
 
   responses ReportResponse[]
   createdAt DateTime         @default(now())

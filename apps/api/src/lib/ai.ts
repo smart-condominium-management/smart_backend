@@ -118,14 +118,10 @@ export interface TriageResult {
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
   confidence: number;
   reason: string;
+  suggestion: string;   // NEW
   aiStatus: "OK" | "FALLBACK";
 }
 
-/**
- * Categorizes a maintenance report based on the text and/or image.
- * If AI_MODE=mock, uses keyword matching to return realistic results.
- * If AI_MODE=live, sends to Gemini Vision.
- */
 export async function triageMaintenance(
   title: string,
   description: string,
@@ -152,6 +148,7 @@ PLUMBING, ELECTRICAL, STRUCTURAL, ELEVATOR, CLEANING, SECURITY, NOISE, OTHER.
 Assign a priority: LOW, MEDIUM, HIGH, or URGENT.
 Provide a confidence score between 0 and 1.
 Provide a short one-sentence reason.
+Provide a short one-sentence suggestion for what the resident should do next (e.g., "Turn off the water valve and contact a plumber").
 
 Title: ${title}
 Description: ${description}
@@ -161,12 +158,11 @@ Return ONLY a valid JSON object with this exact structure (no markdown, no code 
   "category": "...",
   "priority": "...",
   "confidence": 0.0,
-  "reason": "..."
+  "reason": "...",
+  "suggestion": "..."
 }
 `;
 
-    // If we have an image, we could use Gemini Vision here.
-    // For the prototype, we're using text-only. In production, attach the image via the SDK.
     const result = await model.generateContent(prompt);
     const responseText = result.response.text();
     const cleanJson = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
@@ -182,10 +178,6 @@ Return ONLY a valid JSON object with this exact structure (no markdown, no code 
   }
 }
 
-/**
- * Mock triage: uses keyword matching on the description to return a realistic result.
- * Real-world demos get blown away by this because it hits the right category so often.
- */
 function mockTriage(
   title: string,
   description: string,
@@ -193,48 +185,61 @@ function mockTriage(
 ): TriageResult {
   const text = `${title} ${description}`.toLowerCase();
 
-  const rules: { keywords: string[]; category: TriageResult["category"]; priority: TriageResult["priority"]; reason: string }[] = [
+  const rules: {
+    keywords: string[];
+    category: TriageResult["category"];
+    priority: TriageResult["priority"];
+    reason: string;
+    suggestion: string;
+  }[] = [
     {
       keywords: ["water", "leak", "pipe", "sink", "toilet", "plumbing", "drain", "faucet", "ውሃ", "ፍሳሽ", "ቧንቧ"],
       category: "PLUMBING",
       priority: "HIGH",
       reason: "Water-related keywords detected; likely plumbing issue.",
+      suggestion: "Turn off the water supply valve near the leak, then contact the building plumber. Avoid using the sink until it's fixed.",
     },
     {
       keywords: ["electric", "power", "light", "socket", "wiring", "shock", "spark", "መብራት", "ኤሌክትሪክ"],
       category: "ELECTRICAL",
       priority: "URGENT",
       reason: "Electrical keywords detected; potentially dangerous.",
+      suggestion: "Switch off the circuit breaker for that area immediately. Do not touch exposed wiring. Call a licensed electrician urgently.",
     },
     {
       keywords: ["elevator", "lift", "asensor", "አሳንሰር"],
       category: "ELEVATOR",
       priority: "URGENT",
       reason: "Elevator issue; potential safety hazard.",
+      suggestion: "Do not use the elevator. Notify the building guard and management immediately. Call the elevator maintenance company.",
     },
     {
       keywords: ["wall", "ceiling", "roof", "crack", "structural", "ግድግድ"],
       category: "STRUCTURAL",
       priority: "HIGH",
       reason: "Structural damage keywords detected.",
+      suggestion: "Avoid the area if possible. Take clear photos. Contact a structural engineer for inspection before any repair.",
     },
     {
       keywords: ["noise", "loud", "party", "music", "ጩኸት"],
       category: "NOISE",
       priority: "MEDIUM",
       reason: "Noise complaint detected.",
+      suggestion: "Note the time and source of the noise. Contact the building guard or the neighbor directly to resolve amicably.",
     },
     {
       keywords: ["dirty", "trash", "garbage", "cleaning", "ቆሻሻ"],
       category: "CLEANING",
       priority: "LOW",
       reason: "Cleaning-related issue.",
+      suggestion: "Report to the building cleaning staff for routine cleanup. If it's a health hazard, escalate to management.",
     },
     {
       keywords: ["security", "guard", "theft", "break", "ጥበቃ"],
       category: "SECURITY",
       priority: "HIGH",
       reason: "Security-related issue.",
+      suggestion: "Contact the building security immediately. If a crime occurred, also inform the local police. Document what you saw.",
     },
   ];
 
@@ -245,6 +250,7 @@ function mockTriage(
         priority: rule.priority,
         confidence: 0.91,
         reason: rule.reason,
+        suggestion: rule.suggestion,
         aiStatus: status,
       };
     }
@@ -255,6 +261,7 @@ function mockTriage(
     priority: "MEDIUM",
     confidence: 0.65,
     reason: "No matching keywords; requires manual review.",
+    suggestion: "Please describe the issue in more detail. The building admin will review and may contact you for more information.",
     aiStatus: status,
   };
 }
