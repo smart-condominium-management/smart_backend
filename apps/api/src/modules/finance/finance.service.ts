@@ -9,6 +9,13 @@ import type { Request } from "express";
 
 const prisma = new PrismaClient();
 
+// Helper: normalise "100" / 100 / "100.5" → "100.50"
+function normalizeMoney(input: string | number): string {
+  const n = Number(input);
+  if (!Number.isFinite(n) || n < 0) throw new AppError(ErrorCode.VALIDATION_ERROR, 400, "Invalid amount");
+  return n.toFixed(2);
+}
+
 export async function getResidentBalance(userId: string, condoId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId }, include: { unit: { include: { block: true } }, condo: true } });
   if (!user || !user.unit || !user.condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "User or unit not found");
@@ -28,12 +35,14 @@ export async function createPayment(userId: string, condoId: string, idempotency
   }
   const duplicateRef = await prisma.payment.findUnique({ where: { condoId_referenceNumber: { condoId, referenceNumber: body.referenceNumber } } });
   if (duplicateRef) throw new AppError(ErrorCode.DUPLICATE_REFERENCE, 409, "This reference number has already been submitted");
-  
+
+  const normalizedAmount = normalizeMoney(body.amount);
+
   const balance = await getResidentBalance(userId, condoId);
-  if (Number(body.amount) > Number(balance.outstandingBalance)) throw new AppError(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 400, "Payment amount exceeds outstanding balance");
-  
+  if (Number(normalizedAmount) > Number(balance.outstandingBalance)) throw new AppError(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 400, "Payment amount exceeds outstanding balance");
+
   const payment = await prisma.payment.create({
-    data: { condoId, userId, amount: body.amount, method: body.method, referenceNumber: body.referenceNumber, idempotencyKey, provider: "MANUAL", status: PaymentStatus.PENDING, receiptUrl: body.receiptUrl ?? null },
+    data: { condoId, userId, amount: normalizedAmount, method: body.method, referenceNumber: body.referenceNumber, idempotencyKey, provider: "MANUAL", status: PaymentStatus.PENDING, receiptUrl: body.receiptUrl ?? null },
   });
   return { id: payment.id, status: payment.status, referenceNumber: payment.referenceNumber, amount: payment.amount.toFixed(2), method: payment.method, createdAt: payment.createdAt.toISOString() };
 }
@@ -45,7 +54,12 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
     const payment = await tx.payment.findUnique({ where: { id: paymentId }, include: { payer: true } });
     if (!payment) throw new AppError(ErrorCode.NOT_FOUND, 404, "Payment not found");
     if (payment.status !== PaymentStatus.PENDING) throw new AppError(ErrorCode.INVALID_STATE, 409, "Payment is not pending");
+
     const openCharges = await tx.charge.findMany({ where: { userId: payment.userId, condoId: adminCondoId, status: { in: [ChargeStatus.OPEN, ChargeStatus.PARTIAL] } }, orderBy: { dueDate: "asc" } });
+    if (openCharges.length === 0) {
+      throw new AppError(ErrorCode.INVALID_STATE, 409, "No open charges to allocate this payment");
+    }
+
     let remainingPayment = Number(payment.amount);
     const allocations: { chargeId: string; amount: string }[] = [];
     for (const charge of openCharges) {
@@ -61,17 +75,22 @@ export async function approvePayment(adminId: string, adminCondoId: string, paym
         remainingPayment -= allocateAmount;
       }
     }
+
     const journalId = crypto.randomUUID();
     await tx.ledgerEntry.createMany({ data: [
       { condoId: adminCondoId, journalId, account: LedgerAccount.TREASURY_CASH, debit: payment.amount, credit: "0.00", paymentId: payment.id, memo: `Payment approved: ${payment.referenceNumber}` },
       { condoId: adminCondoId, journalId, account: LedgerAccount.RESIDENT_RECEIVABLE, debit: "0.00", credit: payment.amount, paymentId: payment.id, memo: `Payment approved: ${payment.referenceNumber}` },
     ]});
+
     const updatedPayment = await tx.payment.update({ where: { id: payment.id }, data: { status: PaymentStatus.APPROVED, approvedById: adminId, approvedAt: new Date() } });
     await tx.auditLog.create({ data: { condoId: adminCondoId, actorId: adminId, action: "PAYMENT_APPROVED", entityType: "Payment", entityId: payment.id, metadata: { allocations, journalId } } });
+
     const newBalance = await tx.charge.aggregate({ where: { userId: payment.userId, condoId: adminCondoId, status: { in: [ChargeStatus.OPEN, ChargeStatus.PARTIAL] } }, _sum: { amount: true, paidAmount: true } });
     const remainingBalance = Number(newBalance._sum.amount || 0) - Number(newBalance._sum.paidAmount || 0);
+
     return { id: updatedPayment.id, status: updatedPayment.status, referenceNumber: updatedPayment.referenceNumber, amount: updatedPayment.amount.toFixed(2), method: updatedPayment.method, createdAt: updatedPayment.createdAt.toISOString(), approvedAt: updatedPayment.approvedAt?.toISOString() || null, allocations, remainingBalance: remainingBalance.toFixed(2), _residentId: payment.userId };
   });
+
   const { _residentId, ...responseBody } = result;
   emitToUser(_residentId, "payment:approved", responseBody);
   emitToCondo(adminCondoId, "payment:updated", { id: responseBody.id, status: "APPROVED" });
@@ -87,13 +106,88 @@ export async function rejectPayment(adminId: string, adminCondoId: string, payme
   return updated;
 }
 
-export async function recordCashPayment(adminId: string, condoId: string, body: { userId: string, amount: string }) {
+// ---------------------------------------------------------------- cash payment — FULL allocation + ledger
+
+export async function recordCashPayment(adminId: string, condoId: string, body: { userId: string; amount: string | number }) {
   const user = await prisma.user.findFirst({ where: { id: body.userId, condoId } });
   if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
-  const payment = await prisma.payment.create({
-    data: { condoId, userId: body.userId, amount: body.amount, method: "CASH", referenceNumber: `CASH-${Date.now()}`, provider: "MANUAL", status: "APPROVED", approvedById: adminId, approvedAt: new Date() }
+
+  const normalizedAmount = normalizeMoney(body.amount);
+
+  const balance = await getResidentBalance(body.userId, condoId);
+  if (Number(normalizedAmount) > Number(balance.outstandingBalance)) {
+    throw new AppError(ErrorCode.AMOUNT_EXCEEDS_BALANCE, 400, "Cash amount exceeds outstanding balance");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    // 1. Payment — created as APPROVED because admin is recording cash
+    const payment = await tx.payment.create({
+      data: {
+        condoId,
+        userId: body.userId,
+        amount: normalizedAmount,
+        method: "CASH",
+        referenceNumber: `CASH-${Date.now()}`,
+        provider: "MANUAL",
+        status: PaymentStatus.APPROVED,
+        approvedById: adminId,
+        approvedAt: new Date(),
+      },
+    });
+
+    // 2. Allocate FIFO
+    const openCharges = await tx.charge.findMany({
+      where: { userId: body.userId, condoId, status: { in: [ChargeStatus.OPEN, ChargeStatus.PARTIAL] } },
+      orderBy: { dueDate: "asc" },
+    });
+
+    let remaining = Number(normalizedAmount);
+    const allocations: { chargeId: string; amount: string }[] = [];
+
+    for (const charge of openCharges) {
+      if (remaining <= 0) break;
+      const chargeRemaining = Number(charge.amount) - Number(charge.paidAmount);
+      const alloc = Math.min(remaining, chargeRemaining);
+      if (alloc > 0) {
+        const newPaid = Number(charge.paidAmount) + alloc;
+        const newStatus = newPaid >= Number(charge.amount) ? ChargeStatus.PAID : ChargeStatus.PARTIAL;
+        await tx.charge.update({ where: { id: charge.id }, data: { paidAmount: newPaid.toFixed(2), status: newStatus } });
+        await tx.paymentAllocation.create({ data: { paymentId: payment.id, chargeId: charge.id, amount: alloc.toFixed(2) } });
+        allocations.push({ chargeId: charge.id, amount: alloc.toFixed(2) });
+        remaining -= alloc;
+      }
+    }
+
+    // 3. Ledger journal
+    const journalId = crypto.randomUUID();
+    await tx.ledgerEntry.createMany({
+      data: [
+        { condoId, journalId, account: LedgerAccount.TREASURY_CASH, debit: normalizedAmount, credit: "0.00", paymentId: payment.id, memo: `Cash payment ${payment.referenceNumber}` },
+        { condoId, journalId, account: LedgerAccount.RESIDENT_RECEIVABLE, debit: "0.00", credit: normalizedAmount, paymentId: payment.id, memo: `Cash payment ${payment.referenceNumber}` },
+      ],
+    });
+
+    await tx.auditLog.create({
+      data: {
+        condoId,
+        actorId: adminId,
+        action: "CASH_PAYMENT_RECORDED",
+        entityType: "Payment",
+        entityId: payment.id,
+        metadata: { allocations, journalId, userId: body.userId },
+      },
+    });
+
+    return {
+      id: payment.id,
+      status: payment.status,
+      referenceNumber: payment.referenceNumber,
+      amount: payment.amount.toFixed(2),
+      method: payment.method,
+      allocations,
+      createdAt: payment.createdAt.toISOString(),
+    };
   });
-  return payment;
 }
 
 export async function getMyPayments(req: Request, userId: string, status?: PaymentStatus) {

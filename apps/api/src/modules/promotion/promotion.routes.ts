@@ -4,12 +4,12 @@ import { validate } from "../../middleware/validate";
 import { requireAuth, requireRoles, tenantScope, requireClientApp } from "../../middleware/auth";
 import { CreatePromotionBodySchema, ReviewPromotionBodySchema } from "@smart-condo/contracts";
 
-// Public routes (no auth) — anonymous business submissions
+// Public routes (no auth)
 export const publicPromotionRouter = Router();
 publicPromotionRouter.get("/", promotionController.listPublic);
-publicPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.create);
+publicPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.createPublic);
 
-// Admin route — condo admin OR super admin (with ?condoId=) submits on behalf of a business
+// Admin routes (CONDO_ADMIN only — scope CONDO)
 export const adminPromotionRouter = Router();
 adminPromotionRouter.use(
   requireAuth,
@@ -17,7 +17,8 @@ adminPromotionRouter.use(
   requireClientApp("react-web"),
   tenantScope
 );
-adminPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.create);
+adminPromotionRouter.get("/", promotionController.listAdmin);     // NEW
+adminPromotionRouter.post("/", validate(CreatePromotionBodySchema), promotionController.createAdmin);
 
 // Super admin routes
 export const superPromotionRouter = Router();

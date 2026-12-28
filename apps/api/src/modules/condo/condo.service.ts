@@ -40,7 +40,14 @@ export async function getCondos() {
 }
 
 export async function createBlock(condoId: string, name: string, floors?: number) {
-  return prisma.block.create({ data: { condoId, name, floors } });
+  try {
+    return await prisma.block.create({ data: { condoId, name, floors } });
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new AppError(ErrorCode.INVALID_STATE, 409, `Block "${name}" already exists in this condo`);
+    }
+    throw err;
+  }
 }
 
 export async function getBlocks(req: Request, condoId: string) {
@@ -56,7 +63,15 @@ export async function getBlocks(req: Request, condoId: string) {
 export async function createUnit(condoId: string, blockId: string, floorNo: number, unitNo: string) {
   const block = await prisma.block.findUnique({ where: { id: blockId } });
   if (!block || block.condoId !== condoId) throw new AppError(ErrorCode.NOT_FOUND, 404, "Block not found in this condo");
-  return prisma.unit.create({ data: { condoId, blockId, floorNo, unitNo } });
+
+  try {
+    return await prisma.unit.create({ data: { condoId, blockId, floorNo, unitNo } });
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new AppError(ErrorCode.INVALID_STATE, 409, `Unit "${unitNo}" already exists in this block`);
+    }
+    throw err;
+  }
 }
 
 export async function getUnits(req: Request, condoId: string, blockId?: string) {
@@ -69,17 +84,59 @@ export async function getUnits(req: Request, condoId: string, blockId?: string) 
   return paginated(data, total, p);
 }
 
+// ---------------------------------------------------------------- residents (masked Fayda)
+
 export async function listResidents(req: Request, condoId: string, status?: string) {
   const p = getPagination(req);
   const where = { condoId, deletedAt: null, ...(status ? { status: status as any } : {}) };
-  const [data, total] = await Promise.all([
-    prisma.user.findMany({ where, include: { unit: { include: { block: true } } }, orderBy: { createdAt: "desc" }, skip: p.skip, take: p.limit }),
+
+  const [raw, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      select: {
+        id: true,
+        fullName: true,
+        phoneNumber: true,
+        email: true,
+        roles: true,
+        status: true,
+        preferredLanguage: true,
+        condoId: true,
+        unitId: true,
+        unit: { include: { block: true } },
+        faydaIdEncrypted: true,   // will be turned into faydaIdMasked below
+        createdAt: true,
+        verifiedAt: true,
+        lastLoginAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+      skip: p.skip,
+      take: p.limit,
+    }),
     prisma.user.count({ where }),
   ]);
+
+  // Never expose passwordHash, faydaIdHash, faydaIdEncrypted.
+  // Instead: faydaIdMasked — last 4 chars of the encrypted blob as a stand-in.
+  // (Proper last-4 digits of the original Fayda need storing them at registration — Phase 2.)
+  const data = raw.map((u) => {
+    const { faydaIdEncrypted, ...rest } = u;
+    return {
+      ...rest,
+      faydaIdMasked: faydaIdEncrypted ? `****${faydaIdEncrypted.slice(-4)}` : null,
+    };
+  });
+
   return paginated(data, total, p);
 }
 
 export async function rejectResident(condoId: string, userId: string) {
+  const user = await prisma.user.findFirst({ where: { id: userId, condoId } });
+  if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
+  return prisma.user.update({ where: { id: userId }, data: { status: "SUSPENDED" } });
+}
+
+export async function suspendResident(condoId: string, userId: string) {
   const user = await prisma.user.findFirst({ where: { id: userId, condoId } });
   if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
   return prisma.user.update({ where: { id: userId }, data: { status: "SUSPENDED" } });
@@ -96,28 +153,17 @@ export async function sendReminder(adminId: string, condoId: string, userId: str
 
 // ---------------------------------------------------------------- admin: reset resident password
 
-export async function resetResidentPassword(
-  adminId: string,
-  condoId: string,
-  userId: string
-) {
-  const user = await prisma.user.findFirst({
-    where: { id: userId, condoId, deletedAt: null },
-  });
+export async function resetResidentPassword(adminId: string, condoId: string, userId: string) {
+  const user = await prisma.user.findFirst({ where: { id: userId, condoId, deletedAt: null } });
   if (!user) throw new AppError(ErrorCode.NOT_FOUND, 404, "Resident not found");
 
-  // Generate a short, readable temp password (e.g., "Tmp-4f8k2j9x")
   const raw = crypto.randomBytes(6).toString("base64url").replace(/[-_]/g, "").slice(0, 8);
   const tempPassword = `Tmp-${raw}`;
-
   const passwordHash = await bcrypt.hash(tempPassword, env.BCRYPT_SALT_ROUNDS);
 
   await prisma.user.update({
     where: { id: userId },
-    data: {
-      passwordHash,
-      mustChangePassword: true,
-    },
+    data: { passwordHash, mustChangePassword: true },
   });
 
   await prisma.auditLog.create({
