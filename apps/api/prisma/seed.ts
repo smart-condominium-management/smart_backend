@@ -7,10 +7,25 @@ const SALT = 10;
 
 async function findOrCreateUser(phoneNumber: string, data: Parameters<typeof prisma.user.create>[0]["data"]) {
   const existing = await prisma.user.findFirst({ where: { phoneNumber } });
-  if (existing) return existing;
+  if (existing) {
+    return prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        fullName: (data as any).fullName ?? existing.fullName,
+        roles: (data as any).roles ?? existing.roles,
+        status: (data as any).status ?? existing.status,
+        condoId: (data as any).condoId ?? existing.condoId,
+        unitId: (data as any).unitId ?? existing.unitId,
+        passwordHash: (data as any).passwordHash ?? existing.passwordHash,
+        mustChangePassword: (data as any).mustChangePassword ?? existing.mustChangePassword,
+        preferredLanguage: (data as any).preferredLanguage ?? existing.preferredLanguage,
+        verifiedAt: (data as any).verifiedAt ?? existing.verifiedAt,
+        verifiedById: (data as any).verifiedById ?? existing.verifiedById,
+      },
+    });
+  }
   return prisma.user.create({ data });
 }
-
 // UUID v4-shaped deterministic ID (idempotent across seed runs)
 function deterministicUuid(name: string): string {
   const hash = crypto.createHash("sha256").update(name).digest("hex");

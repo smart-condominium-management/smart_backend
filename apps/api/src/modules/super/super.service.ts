@@ -140,26 +140,46 @@ export async function getCondoSummary(condoId: string) {
     },
   };
 }
-
 export async function assignCondoAdmin(condoId: string, phoneNumber: string, fullName: string) {
   const condo = await prisma.condo.findUnique({ where: { id: condoId } });
   if (!condo) throw new AppError(ErrorCode.NOT_FOUND, 404, "Condo not found");
+
   let user = await prisma.user.findFirst({ where: { phoneNumber } });
+
   if (!user) {
+    // Brand-new user — create as CONDO_ADMIN in the target condo
     user = await prisma.user.create({
-      data: { fullName, phoneNumber, passwordHash: "!temp", mustChangePassword: true, roles: ["CONDO_ADMIN"], status: "ACTIVE", condoId },
-    });
-  } else {
-    await prisma.user.update({
-      where: { id: user.id },
       data: {
-        roles: { set: Array.from(new Set([...user.roles, "CONDO_ADMIN"])) as any },
-        condoId,
+        fullName,
+        phoneNumber,
+        passwordHash: "!temp",
+        mustChangePassword: true,
+        roles: ["CONDO_ADMIN"],
         status: "ACTIVE",
+        condoId,
       },
     });
+    return user;
   }
-  return user;
+
+  // Existing user — refuse to reassign across condos if they're already in one
+  if (user.condoId && user.condoId !== condoId) {
+    throw new AppError(
+      ErrorCode.INVALID_STATE,
+      409,
+      `User ${phoneNumber} already belongs to a different condominium. Use their existing condo's admin, or remove them first.`
+    );
+  }
+
+  // Same condo (or no condo yet) — safe to add the admin role
+  return prisma.user.update({
+    where: { id: user.id },
+    data: {
+      roles: { set: Array.from(new Set([...user.roles, "CONDO_ADMIN"])) as any },
+      condoId,
+      status: "ACTIVE",
+    },
+  });
 }
 
 // ---------------------------------------------------------------- Per-condo drilldowns
