@@ -21,6 +21,7 @@ import { iddirRouter, adminIddirRouter } from "./modules/iddir/iddir.routes";
 import { equbRouter, adminEqubRouter } from "./modules/equb/equb.routes";
 import { chatRouter } from "./modules/chat/chat.routes";
 import { notificationRouter } from "./modules/notification/notification.routes";
+import { publicCondoRouter } from "./modules/condo/condo.routes";
 
 function getCorsOrigin(): cors.CorsOptions["origin"] {
   const raw = env.CORS_ORIGIN.trim();
@@ -74,6 +75,7 @@ export function createApp() {
 
   app.use(`${env.API_BASE_PATH}/chat`, chatRouter);
 app.use(`${env.API_BASE_PATH}/notifications`, notificationRouter);
+app.use(env.API_BASE_PATH, publicCondoRouter);
 
   // Error handling — MUST be last
   app.use(notFoundHandler);

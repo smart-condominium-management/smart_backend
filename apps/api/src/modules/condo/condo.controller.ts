@@ -36,3 +36,8 @@ export const resetResidentPassword = async (req: Request, res: Response, next: N
     res.status(200).json(await condoService.resetResidentPassword(req.user!.id, req.scope!.condoId, req.params.id));
   } catch (err) { next(err); }
 };
+export const getPublicCondoUnits = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.status(200).json(await condoService.getPublicCondoUnits(req.params.code));
+  } catch (err) { next(err); }
+};

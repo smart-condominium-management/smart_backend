@@ -186,3 +186,49 @@ export async function resetResidentPassword(adminId: string, condoId: string, us
     message: "Password reset. Share this temporary password with the resident. They must change it on next login.",
   };
 }
+// ---------------------------------------------------------------- public: condo units (registration dropdowns)
+
+export async function getPublicCondoUnits(code: string) {
+  const condo = await prisma.condo.findUnique({
+    where: { code },
+    select: { id: true, name: true, code: true, status: true },
+  });
+
+  if (!condo || condo.status !== "ACTIVE") {
+    throw new AppError(ErrorCode.CONDO_CODE_INVALID, 400, "Invalid condominium code");
+  }
+
+  const blocks = await prisma.block.findMany({
+    where: { condoId: condo.id },
+    orderBy: { name: "asc" },
+    include: {
+      units: {
+        orderBy: [{ floorNo: "asc" }, { unitNo: "asc" }],
+        select: { id: true, floorNo: true, unitNo: true },
+      },
+    },
+  });
+
+  // Flatten to a list of unit options with block info
+  const units = blocks.flatMap((b) =>
+    b.units.map((u) => ({
+      id: u.id,
+      blockId: b.id,
+      blockName: b.name,
+      floorNo: u.floorNo,
+      unitNo: u.unitNo,
+      label: `${b.name} - Floor ${u.floorNo} - Unit ${u.unitNo}`,
+    }))
+  );
+
+  return {
+    condo: { id: condo.id, name: condo.name, code: condo.code },
+    blocks: blocks.map((b) => ({
+      id: b.id,
+      name: b.name,
+      floors: b.floors,
+      unitCount: b.units.length,
+    })),
+    units,
+  };
+}

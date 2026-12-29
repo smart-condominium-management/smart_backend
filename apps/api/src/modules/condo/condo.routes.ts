@@ -12,6 +12,7 @@ superAdminRouter.get("/condos", condoController.listCondos);
 
 // Condo Admin routes
 export const adminPropertyRouter = Router();
+
 const adminAuth = [requireAuth, requireRoles("CONDO_ADMIN", "SUPER_ADMIN"), tenantScope];
 
 adminPropertyRouter.get("/blocks", ...adminAuth, condoController.listBlocks);
@@ -23,3 +24,6 @@ adminPropertyRouter.post("/residents/:id/reject", ...adminAuth, condoController.
 adminPropertyRouter.post("/residents/:id/suspend", ...adminAuth, condoController.suspendResident);
 adminPropertyRouter.post("/residents/:id/remind", ...adminAuth, condoController.sendReminder);
 adminPropertyRouter.post("/residents/:id/reset-password", ...adminAuth, condoController.resetResidentPassword);
+// Public routes — no auth
+export const publicCondoRouter = Router();
+publicCondoRouter.get("/public/condos/:code/units", condoController.getPublicCondoUnits);

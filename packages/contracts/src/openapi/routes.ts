@@ -995,11 +995,13 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
   });
 
   registry.registerPath({
-    method: "post",
-    path: "/api/v1/lost-found/{id}/verify-claim",
-    summary: "Admin verifies a claim",
-    security: [{ bearerAuth: [] }],
-    request: { params: z.object({ id: z.string().uuid() }) },
-    responses: { 200: { description: "Claim verified, status set to CLAIMED" } },
+    method: "get",
+    path: "/api/v1/public/condos/{code}/units",
+    summary: "Get blocks and units for a condominium by code (public — for registration form)",
+    request: { params: z.object({ code: z.string() }) },
+    responses: {
+      200: { description: "Condo info + blocks + units" },
+      400: { description: "Invalid condominium code" },
+    },
   });
 }

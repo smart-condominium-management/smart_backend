@@ -5437,28 +5437,25 @@
         }
       }
     },
-    "/api/v1/lost-found/{id}/verify-claim": {
-      "post": {
-        "summary": "Admin verifies a claim",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
+    "/api/v1/public/condos/{code}/units": {
+      "get": {
+        "summary": "Get blocks and units for a condominium by code (public — for registration form)",
         "parameters": [
           {
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "required": true,
-            "name": "id",
+            "name": "code",
             "in": "path"
           }
         ],
         "responses": {
           "200": {
-            "description": "Claim verified, status set to CLAIMED"
+            "description": "Condo info + blocks + units"
+          },
+          "400": {
+            "description": "Invalid condominium code"
           }
         }
       }
