@@ -323,23 +323,25 @@ async function main() {
 
   // ---------------------------------------------------------------- Equb (deterministic UUID)
   const EQUB_ID = deterministicUuid("smart-condo-equb-ayat-v1");
-  const equb = await prisma.equb.upsert({
-    where: { id: EQUB_ID },
-    update: {},
-    create: {
-      id: EQUB_ID,
-      condoId: ayat.id,
-      createdById: ayatAdmin.id,
-      nameEn: "Ayat Monthly Savings",
-      description: "Monthly rotating savings group",
-      originalLang: Language.EN,
-      contributionAmount: "500.00",
-      cycleDays: 15,
-      maxMembers: 6,
-      minMembers: 2,
-      status: "OPEN",
-    },
-  });
+
+ const equb = await prisma.equb.upsert({
+  where: { id: EQUB_ID },
+  update: {},
+  create: {
+    id: EQUB_ID,
+    condoId: ayat.id,
+    createdById: ayatAdmin.id,
+    leaderId: ayatAdmin.id,          // NEW
+    nameEn: "Ayat Monthly Savings",
+    description: "Monthly rotating savings group",
+    originalLang: Language.EN,
+    contributionAmount: "500.00",
+    cycleDays: 15,
+    maxMembers: 6,
+    minMembers: 2,
+    status: "OPEN",
+  },
+});
 
   await prisma.equbMember.createMany({
     data: [

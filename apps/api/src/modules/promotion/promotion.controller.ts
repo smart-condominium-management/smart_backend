@@ -2,15 +2,13 @@ import type { Request, Response, NextFunction } from "express";
 import * as promotionService from "./promotion.service";
 import { PromotionStatus } from "@prisma/client";
 
-// Anonymous public submission — no auth
 export const createPublic = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const result = await promotionService.createPromotion(req.body, ""); // empty → SYSTEM user
+    const result = await promotionService.createPromotion(req.body, "");
     res.status(201).json(result);
   } catch (err) { next(err); }
 };
 
-// Admin submission — uses req.user.id, scope = CONDO by default
 export const createAdmin = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const bodyWithCondo = {
@@ -26,14 +24,15 @@ export const createAdmin = async (req: Request, res: Response, next: NextFunctio
 export const listPublic = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const condoId = req.query.condoId as string | undefined;
-    res.status(200).json(await promotionService.listPublicPromotions(condoId));
+    const langRaw = (req.headers["accept-language"] as string)?.toUpperCase() || "EN";
+    const lang = ["AM", "OM", "EN"].includes(langRaw) ? (langRaw as "AM" | "OM" | "EN") : "EN";
+    res.status(200).json(await promotionService.listPublicPromotions(condoId, lang));
   } catch (err) { next(err); }
 };
 
 export const listAdmin = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    res.status(200).json(await promotionService.listAdminPromotions(req, req.scope!.condoId));
-  } catch (err) { next(err); }
+  try { res.status(200).json(await promotionService.listAdminPromotions(req, req.scope!.condoId)); }
+  catch (err) { next(err); }
 };
 
 export const listAll = async (req: Request, res: Response, next: NextFunction) => {
@@ -44,7 +43,6 @@ export const listAll = async (req: Request, res: Response, next: NextFunction) =
 };
 
 export const review = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    res.status(200).json(await promotionService.reviewPromotion(req.user!.id, req.params.id, req.body));
-  } catch (err) { next(err); }
+  try { res.status(200).json(await promotionService.reviewPromotion(req.user!.id, req.params.id, req.body)); }
+  catch (err) { next(err); }
 };

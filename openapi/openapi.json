@@ -3977,6 +3977,10 @@
                   "maxMembers": {
                     "type": "integer",
                     "minimum": 2
+                  },
+                  "leaderId": {
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
@@ -4028,6 +4032,15 @@
                     },
                     "memberCount": {
                       "type": "number"
+                    },
+                    "leaderId": {
+                      "type": "string",
+                      "nullable": true,
+                      "format": "uuid"
+                    },
+                    "leaderName": {
+                      "type": "string",
+                      "nullable": true
                     }
                   },
                   "required": [
@@ -4038,7 +4051,9 @@
                     "cycleDays",
                     "maxMembers",
                     "currentRound",
-                    "memberCount"
+                    "memberCount",
+                    "leaderId",
+                    "leaderName"
                   ]
                 }
               }
@@ -4590,12 +4605,19 @@
                     "maxLength": 1000
                   },
                   "blockName": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50
                   },
                   "floorNo": {
                     "type": "integer",
                     "minimum": 0,
                     "exclusiveMinimum": true
+                  },
+                  "unitNo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
                   },
                   "contactPhone": {
                     "type": "string",
@@ -4607,6 +4629,9 @@
                   "price",
                   "originalLang",
                   "title",
+                  "blockName",
+                  "floorNo",
+                  "unitNo",
                   "contactPhone"
                 ]
               }
@@ -5175,6 +5200,34 @@
         "responses": {
           "201": {
             "description": "File uploaded — returns { url, filename, size, mimetype }"
+          }
+        }
+      }
+    },
+    "/api/v1/files/public-upload": {
+      "post": {
+        "summary": "Public file upload for resident registration (rate-limited per IP)",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded — returns { url, filename, size, mimetype }"
+          },
+          "429": {
+            "description": "RATE_LIMITED"
           }
         }
       }

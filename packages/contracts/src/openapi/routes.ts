@@ -883,6 +883,24 @@ export function registerAllPaths(registry: OpenAPIRegistry) {
     },
     responses: { 201: { description: "File uploaded — returns { url, filename, size, mimetype }" } },
   });
+    registry.registerPath({
+    method: "post",
+    path: "/api/v1/files/public-upload",
+    summary: "Public file upload for resident registration (rate-limited per IP)",
+    request: {
+      body: {
+        content: {
+          "multipart/form-data": {
+            schema: z.object({ file: z.any().openapi({ type: "string", format: "binary" }) }),
+          },
+        },
+      },
+    },
+    responses: {
+      201: { description: "File uploaded — returns { url, filename, size, mimetype }" },
+      429: { description: "RATE_LIMITED" },
+    },
+  });
     // ---------------------------------------------------------------- CHAT
   registry.registerPath({
     method: "get",

@@ -1,13 +1,45 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { getPrivateFilePath, uploadSingle } from "../../lib/storage";
-import { requireAuth, requireRoles, requireClientApp, tenantScope } from "../../middleware/auth";
+import { requireAuth } from "../../middleware/auth";
 import { AppError } from "../../lib/AppError";
 import { ErrorCode } from "@smart-condo/contracts";
 import path from "path";
 
 const router = Router();
 
-// POST /files/upload — any authenticated user can upload
+// Rate limit the PUBLIC upload — prevent abuse during the registration flow
+const publicUploadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 20,                   // 20 uploads per IP per hour
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: ErrorCode.RATE_LIMITED,
+      message: "Too many uploads from this IP. Try again later.",
+    },
+  },
+});
+
+// ---------------------------------------------------------------- PUBLIC upload (for /auth/register)
+// No auth required, rate-limited per IP. Used for frontIdUrl / backIdUrl during registration.
+
+router.post("/public-upload", publicUploadLimiter, uploadSingle, (req, res, next) => {
+  if (!req.file) {
+    return next(new AppError(ErrorCode.VALIDATION_ERROR, 400, "No file uploaded"));
+  }
+  res.status(201).json({
+    url: `/api/v1/files/${req.file.filename}`,
+    filename: req.file.filename,
+    size: req.file.size,
+    mimetype: req.file.mimetype,
+  });
+});
+
+// ---------------------------------------------------------------- AUTHENTICATED upload
+// Logged-in users only (maintenance photos, receipts, etc.)
+
 router.post("/upload", requireAuth, uploadSingle, (req, res, next) => {
   if (!req.file) {
     return next(new AppError(ErrorCode.VALIDATION_ERROR, 400, "No file uploaded"));
@@ -20,10 +52,8 @@ router.post("/upload", requireAuth, uploadSingle, (req, res, next) => {
   });
 });
 
-// GET /files/:filename — authenticated users only.
-// NOTE: per-user ownership tracking is Phase 2 (would need a FileUpload table).
-// For the demo: any authenticated user can read any file. This is the
-// tenant-wide exposure the React team flagged — acceptable for prototype.
+// ---------------------------------------------------------------- serve a file (auth required)
+
 router.get("/:filename", requireAuth, (req, res, next) => {
   const fullPath = getPrivateFilePath(req.params.filename);
   if (!fullPath) {

@@ -392,6 +392,7 @@ model User {
   requestedDisbursements Disbursement[] @relation("DisbursementRequester")
 
   createdEqubs       Equb[]       @relation("EqubCreator")
+   ledEqubs             Equb[]             @relation("EqubLeader")
   equbMemberships    EqubMember[] @relation("EqubMemberUser")
   decidedEqubMembers EqubMember[] @relation("EqubMemberDecider")
   wonEqubRounds      EqubRound[]  @relation("EqubRoundWinner")
@@ -637,40 +638,46 @@ model Disbursement {
 }
 
 // ---------------------------------------------------------------- Equb
-
 model Equb {
-  id          String @id @default(uuid())
-  condoId     String
-  condo       Condo  @relation(fields: [condoId], references: [id], onDelete: Cascade)
-  createdById String
-  createdBy   User   @relation("EqubCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  id                  String      @id @default(uuid())
+  condoId             String
+  condo               Condo       @relation(fields: [condoId], references: [id], onDelete: Cascade)
+  createdById         String
+  createdBy           User        @relation("EqubCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
-  nameAm       String?
-  nameOm       String?
-  nameEn       String
-  description  String?  @db.Text
-  originalLang Language @default(AM)
+  // Leader/owner — must be a resident of the same condo. Nullable for backward compat:
+  // existing rows (from before this field) have null; new rows set it. Falls back to
+  // createdById when null when rendering.
+  leaderId            String?
+  leader              User?       @relation("EqubLeader", fields: [leaderId], references: [id], onDelete: SetNull)
 
-  contributionAmount Decimal    @db.Decimal(15, 2)
-  cycleDays          Int
-  maxMembers         Int
-  minMembers         Int        @default(2)
-  startDate          DateTime?
-  status             EqubStatus @default(OPEN)
-  currentRound       Int        @default(0)
-  nextRunAt          DateTime?
+  nameAm              String?
+  nameOm              String?
+  nameEn              String
+  description         String?     @db.Text
+  originalLang        Language    @default(AM)
 
-  members EqubMember[]
-  rounds  EqubRound[]
+  contributionAmount  Decimal     @db.Decimal(15, 2)  // per member, per round
+  cycleDays           Int                             // 15, 30, or any positive number the creator chooses
+  maxMembers          Int                             // also the number of rounds
+  minMembers          Int         @default(2)
+  startDate           DateTime?                       // set when the Equb becomes ACTIVE
+  status              EqubStatus  @default(OPEN)
+  currentRound        Int         @default(0)   // 0 = not started; n = round n is open or last drawn
+  nextRunAt           DateTime?                 // scheduler reads this: next round open or draw time
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  members             EqubMember[]
+  rounds              EqubRound[]
+
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  deletedAt           DateTime?
 
   @@index([condoId, status])
   @@index([nextRunAt])
   @@map("equbs")
 }
+
 
 model EqubMember {
   id          String           @id @default(uuid())
@@ -1008,6 +1015,7 @@ model RoomListing {
   floorNo       Int?
   photos        String[]          @default([])
   contactPhone  String
+    unitNo         String?  
   status        RoomListingStatus @default(AVAILABLE)
 
   expiresAt DateTime?

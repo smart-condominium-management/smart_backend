@@ -8,9 +8,9 @@ import type { Request } from "express";
 const prisma = new PrismaClient();
 const SYSTEM_PHONE = "+251000000000";
 
+// ---------------------------------------------------------------- create (public or admin)
+
 export async function createPromotion(body: CreatePromotionBody & { condoId?: string }, postedById: string) {
-  // If called with an authenticated admin, they pass their own id.
-  // If called anonymously (public), use SYSTEM user.
   let resolvedPostedById = postedById;
   if (!resolvedPostedById) {
     const sys = await prisma.user.findFirst({ where: { phoneNumber: SYSTEM_PHONE } });
@@ -18,9 +18,7 @@ export async function createPromotion(body: CreatePromotionBody & { condoId?: st
     resolvedPostedById = sys.id;
   }
 
-  // Default scope = CONDO if condoId provided, else PLATFORM
   const scope = body.scope ?? (body.condoId ? "CONDO" : "PLATFORM");
-
   if (scope === "CONDO" && !body.condoId) {
     throw new AppError(ErrorCode.VALIDATION_ERROR, 400, "condoId is required for CONDO scope");
   }
@@ -47,8 +45,34 @@ export async function createPromotion(body: CreatePromotionBody & { condoId?: st
   });
 }
 
-export async function listPublicPromotions(condoId?: string) {
-  return prisma.promotion.findMany({
+// ---------------------------------------------------------------- public projection
+
+function formatPublicPromotion(p: any, requestedLang: "AM" | "OM" | "EN" = "EN") {
+  const pick = (base: string) => {
+    const suffix = requestedLang === "AM" ? "Am" : requestedLang === "OM" ? "Om" : "En";
+    return p[`${base}${suffix}`] ?? p[`${base}En`] ?? p[`${base}Am`] ?? p[`${base}Om`] ?? null;
+  };
+
+  return {
+    id: p.id,
+    scope: p.scope,
+    condoId: p.condoId,
+    businessName: p.businessName,
+    websiteUrl: p.websiteUrl,
+    category: p.category,
+    title: pick("title"),
+    description: pick("description"),
+    imageUrl: p.imageUrl,
+    additionalImages: p.additionalImages ?? [],
+    publishedAt: p.publishedAt?.toISOString() ?? null,
+    expiresAt: p.expiresAt?.toISOString() ?? null,
+    views: p.views,
+    clicks: p.clicks,
+  };
+}
+
+export async function listPublicPromotions(condoId?: string, lang: "AM" | "OM" | "EN" = "EN") {
+  const promos = await prisma.promotion.findMany({
     where: {
       status: PromotionStatus.APPROVED,
       paymentStatus: PromotionPaymentStatus.PAID,
@@ -57,7 +81,11 @@ export async function listPublicPromotions(condoId?: string) {
     },
     orderBy: { publishedAt: "desc" },
   });
+
+  return promos.map((p) => formatPublicPromotion(p, lang));
 }
+
+// ---------------------------------------------------------------- admin list (own condo)
 
 export async function listAdminPromotions(req: Request, condoId: string) {
   const p = getPagination(req);
@@ -68,6 +96,8 @@ export async function listAdminPromotions(req: Request, condoId: string) {
   ]);
   return paginated(data, total, p);
 }
+
+// ---------------------------------------------------------------- review
 
 export async function reviewPromotion(adminId: string, promotionId: string, body: ReviewPromotionBody) {
   const promotion = await prisma.promotion.findUnique({ where: { id: promotionId } });

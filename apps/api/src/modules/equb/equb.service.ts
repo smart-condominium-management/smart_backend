@@ -9,11 +9,27 @@ import type { Request } from "express";
 
 const prisma = new PrismaClient();
 
+// ---------------------------------------------------------------- create
+
 export async function createEqub(adminId: string, condoId: string, body: CreateEqubBody) {
+  let leaderId = body.leaderId;
+
+  if (leaderId) {
+    const leader = await prisma.user.findFirst({
+      where: { id: leaderId, condoId, deletedAt: null },
+    });
+    if (!leader) {
+      throw new AppError(ErrorCode.NOT_FOUND, 404, "Leader not found in this condo");
+    }
+  } else {
+    leaderId = adminId; // default to creator
+  }
+
   return prisma.equb.create({
     data: {
       condoId,
       createdById: adminId,
+      leaderId,
       nameEn: body.name,
       description: body.description,
       originalLang: body.originalLang,
@@ -22,13 +38,19 @@ export async function createEqub(adminId: string, condoId: string, body: CreateE
       maxMembers: body.maxMembers,
       status: EqubStatus.OPEN,
     },
+    include: { leader: { select: { id: true, fullName: true } } },
   });
 }
+
+// ---------------------------------------------------------------- list
 
 export async function listEqubs(condoId: string) {
   const equbs = await prisma.equb.findMany({
     where: { condoId, deletedAt: null },
-    include: { _count: { select: { members: { where: { status: EqubMemberStatus.APPROVED } } } } },
+    include: {
+      _count: { select: { members: { where: { status: EqubMemberStatus.APPROVED } } } },
+      leader: { select: { id: true, fullName: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -41,8 +63,12 @@ export async function listEqubs(condoId: string) {
     maxMembers: e.maxMembers,
     currentRound: e.currentRound,
     memberCount: e._count.members,
+    leaderId: e.leaderId,
+    leaderName: e.leader?.fullName ?? null,
   }));
 }
+
+// ---------------------------------------------------------------- join / approve / draw / close
 
 export async function requestJoin(equbId: string, userId: string, condoId: string) {
   const equb = await prisma.equb.findUnique({ where: { id: equbId } });
@@ -148,8 +174,6 @@ export async function drawWinner(adminId: string, equbId: string, condoId: strin
 
   return { ...result, winnerName: winnerUser?.fullName || "Unknown", message: "Winner drawn successfully" };
 }
-
-// ---------------------------------------------------------------- NEW: join-requests list + close
 
 export async function listJoinRequests(req: Request, equbId: string, condoId: string) {
   const p = getPagination(req);
